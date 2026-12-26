@@ -1,0 +1,144 @@
+{
+  "title": "Updates",
+  "summary": "Logic Arrows version history from v1.1 to v1.4 — new features, changes, and fixes.",
+  "latestBadge": "Latest",
+  "releaseDateLabel": "Release date",
+  "bundleLabel": "{version} Bundle",
+  "linkAriaLabel": "Link to {version}",
+  "tabLabels": {
+    "added": "Added",
+    "changed": "Changed",
+    "fixed": "Fixed"
+  },
+  "versions": {
+    "v1.4": {
+      "added": [
+        "Maps can now be opened without logging in.",
+        "Offline mode (after visiting once, the site is cached and can be opened without internet).",
+        "New graphics engine.",
+        "Version switching in settings (a browser reload is recommended on the first switch).",
+        "Switch the pivot point when pasting (key <code>G</code>).",
+        "Missing arrow types are displayed as ? (if placed via mods or commands).",
+        "Improved optimization — maps are now 2–3× faster.",
+        "Setting to show chunk borders.",
+        "Setting to show FPS.",
+        "Steam link on the login page.",
+        "Dedicated Back button in levels."
+      ],
+      "changed": [
+        "The new engine uses <code>WebGL 2</code> instead of WebGL 1.",
+        "Adjusted zoom. Previously, zooming in was about 0.5% stronger than zooming out.",
+        "Improved arrow rotation on mobile and with <code>Shift</code>.",
+        "Russian-language social links are no longer shown when English or French is selected.",
+        "Updated styles for some buttons."
+      ],
+      "fixed": [
+        "Some pages were not adapted for mobile screens.",
+        "The old engine had strong moiré artifacts when zoomed out.",
+        "Levels broke layout on mobile when rotating the screen.",
+        "The <code>E</code> key could not be typed while renaming a map.",
+        "Translation errors."
+      ]
+    },
+    "v1.3": {
+      "added": [
+        "Mobile version.",
+        "Option to switch between mobile and desktop versions in settings (useful on tablets that pretend to be desktop).",
+        "You can now log in as a guest. All guest saves are stored locally in the browser.",
+        "Menu toggle button.",
+        "Arrows automatically rotate when placed while holding <code>Shift</code>.",
+        "Clicking the speed slider now toggles simulation speed.",
+        "Toolbar groups can now be switched with <code>&lt;</code> and <code>&gt;</code>.",
+        "<code>Ctrl+E</code> trims an area from the selection.",
+        "Wall — a purely decorative cell.",
+        "Maps can now be toggled public/private directly from the maps page.",
+        "Added links to <a href=\"https://www.youtube.com/@OnigiriScience\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube</a>, <a href=\"https://t.me/onigiriScience\" target=\"_blank\" rel=\"noopener noreferrer\">Telegram</a>, and <a href=\"https://discord.com/invite/Ud3x8jsrCZ\" target=\"_blank\" rel=\"noopener noreferrer\">Discord</a>.",
+        "With hints enabled, hovering over an arrow in the toolbar now shows what it does.",
+        "For compatibility, the previous version remains available (<a href=\"https://v1_2.logic-arrows.io/\" target=\"_blank\" rel=\"noopener noreferrer\">v1_2.logic-arrows.io</a>)."
+      ],
+      "changed": [
+        "Levels are temporarily being reworked and are no longer required to unlock maps (new players are still encouraged to try them as a tutorial).",
+        "Slightly adjusted interface colors for better consistency across elements.",
+        "Adjusted arrow icon sizes on the page to look uniform across different screens.",
+        "Removed the Account (moved into settings) and Back menu items.",
+        "Pasted selections now rotate and flip around their center instead of the top-left cell.",
+        "Disabled default anti-aliasing to improve graphics performance.",
+        "Returning the camera to the origin with <code>H</code> now also resets the zoom to default."
+      ],
+      "fixed": [
+        "A bug allowed users to set duplicate usernames; usernames that collided with existing ones were reset.",
+        "The speed slider did not register clicks properly at certain screen resolutions.",
+        "Clicking arrows in the <code>Tab</code> menu could trigger image dragging.",
+        "The \"Failed to save map\" notification appeared blue instead of red due to a bug.",
+        "Translation errors."
+      ]
+    },
+    "v1.2.1": {
+      "fixed": [
+        "Fixed a bug where control hints were disabled by default."
+      ]
+    },
+    "v1.2": {
+      "added": [
+        "New settings tab.",
+        "Added control hints in the bottom-left corner (can be disabled in settings).",
+        "Maximum camera zoom-out can now be changed in settings.",
+        "While paused, pressing <code>Enter</code> advances the simulation by a single tick.",
+        "Added French localization.",
+        "Exposed <code>game</code> as a global object holding core game components and functions (for mods)."
+      ],
+      "changed": [
+        "Slightly reduced the size of the level description menu.",
+        "Replacing an arrow with a different type now clears the signal in that cell.",
+        "Empty cells are no longer copied when selecting an area."
+      ],
+      "fixed": [
+        "Fixed a bug where pressing <code>N</code> inside levels could erase signals.",
+        "Arrows were being placed when clicking on the toolbar.",
+        "Translation errors."
+      ]
+    },
+    "v1.1.2": {
+      "added": [
+        "Added version display on the login page."
+      ],
+      "fixed": [
+        "Translation errors."
+      ]
+    },
+    "v1.1.1": {
+      "fixed": [
+        "<code>Ctrl+C</code> behaved like <code>C</code> on some systems.",
+        "<code>Ctrl+V</code> behaved like <code>V</code> on some systems.",
+        "<code>Ctrl+C</code> did not clear the selection like <code>C</code> did.",
+        "<code>Ctrl+Z</code> undid the last action even if it had already been undone.",
+        "<code>Ctrl+Y</code> redid an undone action even if it had already been redone."
+      ]
+    },
+    "v1.1": {
+      "added": [
+        "Directional button: works like a regular arrow, but can be triggered on click.",
+        "Added autosave.",
+        "<code>Shift+Z</code> and <code>Z</code> undo the last action.",
+        "<code>Shift+Y</code> and <code>Y</code> redo the last undone action.",
+        "<code>Shift+X</code> and <code>X</code> cut selected arrows.",
+        "Keyboard arrow keys now pan the map.",
+        "New guide tab with descriptions of all arrow types."
+      ],
+      "changed": [
+        "Button and directional button are now pressed with left mouse click.",
+        "Buttons are no longer pressed while holding <code>Shift</code>.",
+        "Cursor now changes to a pointer over buttons.",
+        "<code>Z</code> and <code>X</code> no longer switch the toolbar.",
+        "Copying selected arrows now clears the selection.",
+        "Arrow rotation is now preserved when switching tools.",
+        "Minor optimization for map saving."
+      ],
+      "fixed": [
+        "Toolbar now keeps its size with fewer arrows.",
+        "Random arrow now displays correctly.",
+        "Translation errors."
+      ]
+    }
+  }
+}

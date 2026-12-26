@@ -272,14 +272,22 @@ for (const col of COLLECTIONS) {
     }
 
     // 5. At least one translation file exists
-    const langFiles = ['ru.md', 'ru.mdx', 'en.md', 'en.mdx'].filter((f) =>
+    const langFiles = ['ru.md', 'ru.mdx', 'ru.json', 'en.md', 'en.mdx', 'en.json'].filter((f) =>
       fs.existsSync(path.join(slugDir, f)),
     );
     if (langFiles.length === 0) {
-      addError(`${relLabel}: must contain at least one of ru.md(x) or en.md(x)`);
+      addError(`${relLabel}: must contain at least one of ru/en (.md, .mdx, or .json)`);
     } else {
       for (const lf of langFiles) {
         const raw = fs.readFileSync(path.join(slugDir, lf), 'utf8');
+        if (lf.endsWith('.json')) {
+          try {
+            JSON.parse(raw);
+          } catch (err) {
+            addError(`${relLabel}/${lf}: invalid JSON (${err.message})`);
+          }
+          continue;
+        }
         const { content } = matter(raw);
         pendingLinkChecks.push({ relLabel: `${relLabel}/${lf}`, slugDir, col, body: content });
       }

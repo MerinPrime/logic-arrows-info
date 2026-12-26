@@ -1,0 +1,84 @@
+---
+import Tabs from './Tabs.astro';
+import BundleDownload from './BundleDownload.astro';
+import ru from '../content/changelog/versions/ru.json';
+import en from '../content/changelog/versions/en.json';
+
+interface VersionMeta {
+  version: string;
+  anchor: string;
+  bundle: string;
+  latest?: boolean;
+  dateRu?: string;
+  dateEn?: string;
+}
+
+type SectionKey = 'added' | 'changed' | 'fixed';
+const SECTION_KEYS: SectionKey[] = ['added', 'changed', 'fixed'];
+
+const VERSIONS: VersionMeta[] = [
+  { version: 'v1.4', anchor: 'v1-4', bundle: 'bundle-1_4.js', latest: true },
+  { version: 'v1.3', anchor: 'v1-3', bundle: 'bundle-1_3.js' },
+  { version: 'v1.2.1', anchor: 'v1-2-1', bundle: 'bundle-1_2_1.js', dateRu: '19.11.2023', dateEn: '2023-11-19' },
+  { version: 'v1.2', anchor: 'v1-2', bundle: 'bundle-1_2.js', dateRu: '18.11.2023', dateEn: '2023-11-18' },
+  { version: 'v1.1.2', anchor: 'v1-1-2', bundle: 'bundle-1_1_2.js', dateRu: '10.11.2023', dateEn: '2023-11-10' },
+  { version: 'v1.1.1', anchor: 'v1-1-1', bundle: 'bundle-1_1_1.js', dateRu: '04.11.2023', dateEn: '2023-11-04' },
+  { version: 'v1.1', anchor: 'v1-1', bundle: 'bundle-1_1.js', dateRu: '04.11.2023', dateEn: '2023-11-04' },
+];
+
+const ruVersions = ru.versions as Record<string, Partial<Record<SectionKey, string[]>>>;
+const enVersions = en.versions as Record<string, Partial<Record<SectionKey, string[]>>>;
+---
+
+{VERSIONS.map((v, idx) => {
+  const ruEntry = ruVersions[v.version] ?? {};
+  const enEntry = enVersions[v.version] ?? {};
+  const tabs = SECTION_KEYS
+    .filter((key) => (ruEntry[key]?.length ?? 0) > 0 || (enEntry[key]?.length ?? 0) > 0)
+    .map((key) => ({
+      labelRu: ru.tabLabels[key],
+      labelEn: en.tabLabels[key],
+      itemsRu: ruEntry[key] ?? [],
+      itemsEn: enEntry[key] ?? [],
+    }));
+
+  return (
+    <>
+      {idx > 0 && <hr />}
+
+      <h2 class="version-heading" data-anchor={v.anchor}>
+        {v.version}
+        {v.latest && (
+          <span class="la-badge la-badge-accent">
+            <span data-i18n="ru">{ru.latestBadge}</span>
+            <span data-i18n="en">{en.latestBadge}</span>
+          </span>
+        )}
+        <a
+          href={`#${v.anchor}`}
+          class="version-anchor"
+          aria-label={en.linkAriaLabel.replace('{version}', v.version)}
+        >
+          #
+        </a>
+      </h2>
+
+      {v.dateRu && v.dateEn && (
+        <p>
+          <span data-i18n="ru">{ru.releaseDateLabel}: {v.dateRu}</span>
+          <span data-i18n="en">{en.releaseDateLabel}: {v.dateEn}</span>
+        </p>
+      )}
+
+      <Tabs id={v.anchor} tabs={tabs} />
+
+      <BundleDownload
+        collection="changelog"
+        slug="versions"
+        file={v.bundle}
+        labelRu={ru.bundleLabel.replace('{version}', v.version)}
+        labelEn={en.bundleLabel.replace('{version}', v.version)}
+      />
+    </>
+  );
+})}

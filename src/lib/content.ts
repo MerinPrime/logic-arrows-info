@@ -42,6 +42,14 @@ const langModules = import.meta.glob<MdxModule>(
 	},
 );
 
+const langJsonModules = import.meta.glob<{
+	title?: string;
+	summary?: string;
+}>("/src/content/**/{ru,en}.json", {
+	eager: true,
+	import: "default",
+});
+
 const CATEGORY_LABELS: Record<string, Record<string, string>> = {
 	maps: {
 		ram: "RAM",
@@ -137,6 +145,10 @@ export function getCollection<C extends CollectionName>(
 
 		const ru = findLang("ru");
 		const en = findLang("en");
+		const ruJson =
+			langJsonModules[`/src/content/${collection}/${slug}/ru.json`];
+		const enJson =
+			langJsonModules[`/src/content/${collection}/${slug}/en.json`];
 		const fallbackTitle = (validated as { title?: string }).title ?? slug;
 
 		entries.push({
@@ -146,12 +158,24 @@ export function getCollection<C extends CollectionName>(
 			IndexContent: mod.Content,
 			ru,
 			en,
-			hasRu: Boolean(ru),
-			hasEn: Boolean(en),
-			displayTitleRu: ru?.title ?? en?.title ?? fallbackTitle,
-			displayTitleEn: en?.title ?? ru?.title ?? fallbackTitle,
-			displaySummaryRu: ru?.summary ?? en?.summary ?? "",
-			displaySummaryEn: en?.summary ?? ru?.summary ?? "",
+			hasRu: Boolean(ru || ruJson),
+			hasEn: Boolean(en || enJson),
+			displayTitleRu:
+				ru?.title ??
+				ruJson?.title ??
+				en?.title ??
+				enJson?.title ??
+				fallbackTitle,
+			displayTitleEn:
+				en?.title ??
+				enJson?.title ??
+				ru?.title ??
+				ruJson?.title ??
+				fallbackTitle,
+			displaySummaryRu:
+				ru?.summary ?? ruJson?.summary ?? en?.summary ?? enJson?.summary ?? "",
+			displaySummaryEn:
+				en?.summary ?? enJson?.summary ?? ru?.summary ?? ruJson?.summary ?? "",
 			fileSizes: getFileSizes(collection, slug),
 		});
 	}

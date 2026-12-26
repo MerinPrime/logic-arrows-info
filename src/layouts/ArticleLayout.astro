@@ -80,7 +80,9 @@ const nav = pagination[slug] ?? {};
     if (!key) return;
     const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ru';
     const scope = document.querySelector(`[data-i18n="${lang}"]`) || document;
-    const target = scope.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(key)}"]`);
+    const target =
+      scope.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(key)}"]`) ||
+      document.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(key)}"]`);
     if (target) {
       target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
     }

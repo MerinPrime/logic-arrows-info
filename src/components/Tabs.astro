@@ -1,7 +1,11 @@
 ---
 interface TabItem {
-  label: string;
-  items: string[];
+  label?: string;
+  labelRu?: string;
+  labelEn?: string;
+  items?: string[];
+  itemsRu?: string[];
+  itemsEn?: string[];
 }
 
 interface Props {
@@ -27,7 +31,14 @@ const { tabs, id } = Astro.props;
             : 'text-[var(--base-text-muted)] hover:text-[var(--base-text-strong)]',
         ]}
       >
-        {tab.label}
+        {tab.labelRu && tab.labelEn ? (
+          <>
+            <span data-i18n="ru">{tab.labelRu}</span>
+            <span data-i18n="en">{tab.labelEn}</span>
+          </>
+        ) : (
+          tab.label
+        )}
       </button>
     ))}
     <span
@@ -40,11 +51,30 @@ const { tabs, id } = Astro.props;
   <div class="pt-4">
     {tabs.map((tab, i) => (
       <div data-tab-panel={i} class={i === 0 ? '' : 'hidden'}>
-        <ul class="list-disc space-y-1.5 pl-6 text-[var(--base-text)]">
-          {tab.items.map((item) => (
-            <li set:html={item} />
-          ))}
-        </ul>
+        {tab.itemsRu || tab.itemsEn ? (
+          <>
+            {tab.itemsRu && (
+              <ul data-i18n="ru" class="list-disc space-y-1.5 pl-6 text-[var(--base-text)]">
+                {tab.itemsRu.map((item) => (
+                  <li set:html={item} />
+                ))}
+              </ul>
+            )}
+            {tab.itemsEn && (
+              <ul data-i18n="en" class="list-disc space-y-1.5 pl-6 text-[var(--base-text)]">
+                {tab.itemsEn.map((item) => (
+                  <li set:html={item} />
+                ))}
+              </ul>
+            )}
+          </>
+        ) : (
+          <ul class="list-disc space-y-1.5 pl-6 text-[var(--base-text)]">
+            {(tab.items ?? []).map((item) => (
+              <li set:html={item} />
+            ))}
+          </ul>
+        )}
       </div>
     ))}
   </div>

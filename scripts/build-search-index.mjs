@@ -86,8 +86,40 @@ for (const col of COLLECTIONS) {
     for (const lang of ['ru', 'en']) {
       const mdxPath = path.join(slugDir, `${lang}.mdx`);
       const mdPath = path.join(slugDir, `${lang}.md`);
-      const chosen = fs.existsSync(mdxPath) ? mdxPath : fs.existsSync(mdPath) ? mdPath : null;
+      const jsonPath = path.join(slugDir, `${lang}.json`);
+      const chosen = fs.existsSync(mdxPath)
+        ? mdxPath
+        : fs.existsSync(mdPath)
+          ? mdPath
+          : fs.existsSync(jsonPath)
+            ? jsonPath
+            : null;
       if (!chosen) continue;
+
+      if (chosen.endsWith('.json')) {
+        const json = JSON.parse(fs.readFileSync(chosen, 'utf8'));
+        const flatStrings = [];
+        const walk = (val) => {
+          if (typeof val === 'string') flatStrings.push(val);
+          else if (Array.isArray(val)) val.forEach(walk);
+          else if (val && typeof val === 'object') Object.values(val).forEach(walk);
+        };
+        walk(json.versions ?? json);
+        records.push({
+          collection: col,
+          slug,
+          lang,
+          title: json.title || meta.title || slug,
+          summary: json.summary || '',
+          text: stripMarkdown(flatStrings.join(' ')).slice(0, 4000),
+          author: formatAuthor(meta.author),
+          date: meta.date || '',
+          category: meta.category || fallbackCategory,
+          status: meta.status || '',
+          tags: Array.isArray(meta.tags) ? meta.tags : [],
+        });
+        continue;
+      }
 
       const { data: langMeta, content } = matter(fs.readFileSync(chosen, 'utf8'));
       records.push({

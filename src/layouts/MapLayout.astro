@@ -43,14 +43,14 @@ const nav = prevNextMap[slug] ?? {};
     <TranslationNotice hasRu={hasRu} hasEn={hasEn} />
 
     {data.specs && data.specs.length > 0 && (
-      <table>
+      <table class="table-fixed">
         <thead>
           <tr>
-            <th>
+            <th class="w-1/2">
               <span data-i18n="ru">Характеристика</span>
               <span data-i18n="en">Specification</span>
             </th>
-            <th>
+            <th class="w-1/2">
               <span data-i18n="ru">Значение</span>
               <span data-i18n="en">Value</span>
             </th>
