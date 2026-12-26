@@ -21,7 +21,7 @@ Entries live under `src/content/` and are automatically grouped in the sidebar b
 ```text
 src/content/
 ├── maps/<category>/<slug>/       # ram, cpu, display, logic, game, other
-├── mods/<category>/<slug>/       # optimization, qol, ui, visual, other
+├── mods/<slug>/
 ├── projects/<category>/<slug>/   # emulator, viewer, tool, bot, other
 ├── tech/<slug>/
 └── changelog/versions/

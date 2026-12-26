@@ -60,7 +60,6 @@ export const ui = {
 		bundle: { ru: "Бандл", en: "Bundle" },
 		"dark-theme": { ru: "Тёмная тема", en: "Dark Theme" },
 		debug: { ru: "Отладка", en: "Debug" },
-		"2bpc": { ru: "2bpc", en: "2bpc" },
 		game: { ru: "Игра", en: "Game" },
 		wordle: { ru: "Wordle", en: "Wordle" },
 		saves: { ru: "Сохранения", en: "Saves" },

@@ -73,3 +73,32 @@ const nav = pagination[slug] ?? {};
     <CtaBanner template={ctaTemplate} />
   </article>
 </BaseLayout>
+
+<script>
+  function scrollToVisibleAnchor(hash: string, smooth = false) {
+    const key = hash.replace(/^#/, '');
+    if (!key) return;
+    const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ru';
+    const scope = document.querySelector(`[data-i18n="${lang}"]`) || document;
+    const target = scope.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(key)}"]`);
+    if (target) {
+      target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    }
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('a.version-anchor').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (!href) return;
+      e.preventDefault();
+      history.replaceState(null, '', href);
+      scrollToVisibleAnchor(href, true);
+      navigator.clipboard?.writeText(window.location.href).catch(() => {});
+    });
+  });
+
+  if (window.location.hash) {
+    requestAnimationFrame(() => scrollToVisibleAnchor(window.location.hash, false));
+  }
+  window.addEventListener('hashchange', () => scrollToVisibleAnchor(window.location.hash, true));
+</script>
