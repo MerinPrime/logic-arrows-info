@@ -1,0 +1,36 @@
+---
+import { ui } from '../i18n/ui';
+import { issueUrl } from '../lib/config';
+
+interface Props {
+  template: 'map' | 'mod' | 'project' | 'tech' | 'bug';
+  titleRu?: string;
+  titleEn?: string;
+}
+
+const { template, titleRu, titleEn } = Astro.props;
+
+const defaults = {
+  map: ui.cta.mapTitle,
+  mod: ui.cta.modTitle,
+  project: ui.cta.projectTitle,
+  tech: ui.cta.techTitle,
+  bug: ui.cta.defaultTitle,
+}[template];
+---
+
+<div class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-bg-subtle)] px-5 py-4 text-sm">
+  <span class="text-[var(--base-text)]">
+    <span data-i18n="ru">{titleRu ?? defaults.ru}</span>
+    <span data-i18n="en">{titleEn ?? defaults.en}</span>
+  </span>
+  <a
+    href={issueUrl(template)}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="rounded-lg border-2 border-[var(--badge-info-border)] bg-[var(--badge-info-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--badge-info-text)] transition-colors hover:border-[var(--base-link)] hover:bg-[var(--base-link)] hover:text-white !no-underline"
+  >
+    <span data-i18n="ru">{ui.cta.action.ru} →</span>
+    <span data-i18n="en">{ui.cta.action.en} →</span>
+  </a>
+</div>

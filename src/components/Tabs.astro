@@ -1,0 +1,99 @@
+---
+interface TabItem {
+  label: string;
+  items: string[];
+}
+
+interface Props {
+  tabs: TabItem[];
+  id: string;
+}
+
+const { tabs, id } = Astro.props;
+---
+
+<div class="retype-tabs my-4" data-tabs={id}>
+  <div class="relative flex border-b-2 border-[var(--base-border)]" role="tablist">
+    {tabs.map((tab, i) => (
+      <button
+        type="button"
+        role="tab"
+        data-tab-btn={i}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        class:list={[
+          'relative rounded-t-lg px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--base-item-bg-hover)] cursor-pointer',
+          i === 0
+            ? 'text-[var(--base-link)]'
+            : 'text-[var(--base-text-muted)] hover:text-[var(--base-text-strong)]',
+        ]}
+      >
+        {tab.label}
+      </button>
+    ))}
+    <span
+      data-tab-indicator
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-[2px] left-0 h-[2px] rounded-full bg-[var(--base-link)] transition-[transform,width] duration-250 ease-out"
+      style="width: 0px; transform: translateX(0px);"
+    ></span>
+  </div>
+  <div class="pt-4">
+    {tabs.map((tab, i) => (
+      <div data-tab-panel={i} class={i === 0 ? '' : 'hidden'}>
+        <ul class="list-disc space-y-1.5 pl-6 text-[var(--base-text)]">
+          {tab.items.map((item) => (
+            <li set:html={item} />
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab-btn]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-tab-panel]'));
+    const indicator = root.querySelector<HTMLElement>('[data-tab-indicator]');
+    let activeIdx = 0;
+
+    function positionIndicator(animate: boolean) {
+      const btn = btns[activeIdx];
+      if (!btn || !indicator || btn.offsetWidth === 0) return;
+      if (!animate) {
+        indicator.style.transition = 'none';
+        indicator.style.width = `${btn.offsetWidth}px`;
+        indicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+        void indicator.offsetWidth;
+        indicator.style.transition = '';
+        return;
+      }
+      indicator.style.width = `${btn.offsetWidth}px`;
+      indicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+    }
+
+    btns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        activeIdx = idx;
+        btns.forEach((b, j) => {
+          const active = j === idx;
+          b.setAttribute('aria-selected', String(active));
+          b.classList.toggle('text-[var(--base-link)]', active);
+          b.classList.toggle('text-[var(--base-text-muted)]', !active);
+          b.classList.toggle('hover:text-[var(--base-text-strong)]', !active);
+        });
+        panels.forEach((p, j) => {
+          p.classList.toggle('hidden', j !== idx);
+        });
+        positionIndicator(true);
+      });
+    });
+
+    positionIndicator(false);
+    document.fonts?.ready.then(() => positionIndicator(false));
+    window.addEventListener('resize', () => positionIndicator(false));
+    window.addEventListener('la:lang-change', () => {
+      requestAnimationFrame(() => positionIndicator(false));
+    });
+  });
+</script>

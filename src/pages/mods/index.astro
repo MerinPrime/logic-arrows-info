@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogControls from '../../components/CatalogControls.astro';
+import EntityCard from '../../components/EntityCard.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { ui } from '../../i18n/ui';
+import { getCollection } from '../../lib/content';
+import { formatAuthors } from '../../lib/schemas';
+import { assetUrl } from '../../lib/urls';
+
+const entries = getCollection('mods');
+const tags = [...new Set(entries.flatMap((e) => e.data.tags))].sort();
+---
+
+<BaseLayout titleRu={ui.nav.mods.ru} titleEn={ui.nav.mods.en} activeNav="mods">
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="text-3xl font-extrabold tracking-tight">
+          <span data-i18n="ru">{ui.nav.mods.ru}</span>
+          <span data-i18n="en">{ui.nav.mods.en}</span>
+        </h1>
+        <p class="text-sm text-[var(--text-muted)]">
+          <span data-i18n="ru">{ui.home.modsDesc.ru}</span>
+          <span data-i18n="en">{ui.home.modsDesc.en}</span>
+        </p>
+      </div>
+      <span class="la-badge font-mono">
+        <span data-i18n="ru">{ui.common.resultsCount.ru}:</span>
+        <span data-i18n="en">{ui.common.resultsCount.en}:</span>
+        <span data-results-count>{entries.length}</span>
+      </span>
+    </div>
+
+    <CatalogControls collection="mods" tags={tags} />
+
+    {entries.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map((entry) => (
+          <EntityCard
+            collection="mods"
+            href={`/mods/${entry.slug}/`}
+            slug={entry.slug}
+            titleRu={entry.displayTitleRu}
+            titleEn={entry.displayTitleEn}
+            summaryRu={entry.displaySummaryRu}
+            summaryEn={entry.displaySummaryEn}
+            author={formatAuthors(entry.data.author)}
+            date={entry.data.date}
+            status={entry.data.status}
+            tags={entry.data.tags}
+            previewUrl={entry.data.images?.[0] ? assetUrl('mods', entry.slug, entry.data.images[0]) : undefined}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="la-card p-8 text-center text-sm text-[var(--text-muted)]">
+        <span data-i18n="ru">{ui.common.emptySection.ru}</span>
+        <span data-i18n="en">{ui.common.emptySection.en}</span>
+      </div>
+    )}
+
+    <div data-no-results class="hidden la-card p-8 text-center text-sm text-[var(--text-muted)]">
+      <span data-i18n="ru">{ui.common.noResults.ru}</span>
+      <span data-i18n="en">{ui.common.noResults.en}</span>
+    </div>
+
+    <CtaBanner template="mod" />
+  </div>
+</BaseLayout>

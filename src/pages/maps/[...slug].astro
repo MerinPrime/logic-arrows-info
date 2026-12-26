@@ -1,0 +1,15 @@
+---
+import MapLayout from '../../layouts/MapLayout.astro';
+import { getCollection } from '../../lib/content';
+
+export function getStaticPaths() {
+  return getCollection('maps').map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<MapLayout entry={entry} />

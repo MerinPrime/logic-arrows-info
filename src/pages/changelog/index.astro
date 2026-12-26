@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntityCard from '../../components/EntityCard.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { ui } from '../../i18n/ui';
+import { getCollection } from '../../lib/content';
+import { formatAuthors } from '../../lib/schemas';
+
+const entries = getCollection('changelog');
+---
+
+<BaseLayout titleRu={ui.nav.changelog.ru} titleEn={ui.nav.changelog.en} activeNav="changelog">
+  <div class="space-y-6">
+    <div class="space-y-1">
+      <h1 class="text-3xl font-extrabold tracking-tight">
+        <span data-i18n="ru">{ui.nav.changelog.ru}</span>
+        <span data-i18n="en">{ui.nav.changelog.en}</span>
+      </h1>
+      <p class="text-sm text-[var(--text-muted)]">
+        <span data-i18n="ru">{ui.home.changelogDesc.ru}</span>
+        <span data-i18n="en">{ui.home.changelogDesc.en}</span>
+      </p>
+    </div>
+
+    {entries.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2">
+        {entries.map((entry) => (
+          <EntityCard
+            collection="changelog"
+            href={`/changelog/${entry.slug}/`}
+            slug={entry.slug}
+            titleRu={entry.displayTitleRu}
+            titleEn={entry.displayTitleEn}
+            summaryRu={entry.displaySummaryRu}
+            summaryEn={entry.displaySummaryEn}
+            author={formatAuthors(entry.data.author)}
+            date={entry.data.date}
+            category={entry.data.category}
+            tags={entry.data.tags}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="la-card p-8 text-center text-sm text-[var(--text-muted)]">
+        <span data-i18n="ru">{ui.common.emptySection.ru}</span>
+        <span data-i18n="en">{ui.common.emptySection.en}</span>
+      </div>
+    )}
+
+    <CtaBanner template="bug" />
+  </div>
+</BaseLayout>

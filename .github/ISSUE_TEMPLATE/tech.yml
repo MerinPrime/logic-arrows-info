@@ -1,0 +1,25 @@
+name: Предложить технологию / гайд (Submit tech)
+description: Предложить статью, технологию или идею для раздела Tech / Suggest an article, tech, or guide for the Tech section
+title: "[Tech]: "
+labels: ["submission", "tech"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Тема / Title
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание / Description
+      description: Опишите технологию, принцип работы или идею статьи. / Describe the tech, how it works, or your article idea.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Ссылки, схемы или примеры / Links, blueprints, or examples
+      description: Прикрепите `.txt` схемы до 2 МБ или ссылки — без вставки кода текстом. / Attach `.txt` blueprints up to 2 MB or paste links — do not paste raw blueprint code.
+    validations:
+      required: false

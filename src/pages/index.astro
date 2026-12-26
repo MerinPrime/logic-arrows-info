@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ui } from '../i18n/ui';
+import { getCollection } from '../lib/content';
+import { GAME_URL } from '../lib/config';
+import { withBase } from '../lib/urls';
+
+const maps = getCollection('maps');
+const tech = getCollection('tech');
+const mods = getCollection('mods');
+const projects = getCollection('projects');
+
+const sections = [
+  { href: '/maps/', title: ui.nav.maps, desc: ui.home.mapsDesc, meta: String(maps.length), span: '' },
+  { href: '/mods/', title: ui.nav.mods, desc: ui.home.modsDesc, meta: String(mods.length), span: '' },
+  { href: '/projects/', title: ui.nav.projects, desc: ui.home.projectsDesc, meta: String(projects.length), span: '' },
+  { href: '/tech/', title: ui.nav.tech, desc: ui.home.techDesc, meta: String(tech.length), span: '' },
+  { href: '/changelog/versions/', title: ui.nav.changelog, desc: ui.home.changelogDesc, meta: 'v1.4', span: 'sm:col-span-2' },
+];
+---
+
+<BaseLayout
+  titleRu="Информация"
+  titleEn="Information"
+  description={ui.siteTagline.en}
+  activeNav="home"
+  next={{ href: '/changelog/versions/', labelRu: 'Обновления', labelEn: 'Updates' }}
+>
+  <article class="retype-markdown">
+    <h1>
+      <span data-i18n="ru">Информация</span>
+      <span data-i18n="en">Information</span>
+    </h1>
+
+    <p>
+      <span data-i18n="ru">{ui.home.heroLead.ru}</span>
+      <span data-i18n="en">{ui.home.heroLead.en}</span>
+    </p>
+    <p>
+      <span data-i18n="ru">{ui.home.heroBody.ru}</span>
+      <span data-i18n="en">{ui.home.heroBody.en}</span>
+    </p>
+
+    <a
+      href={GAME_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="la-card la-card-hover mt-6 flex items-center justify-between !border-[var(--badge-info-border)] !bg-[var(--badge-info-bg)]/60 px-5 py-4 !no-underline"
+    >
+      <span class="font-semibold text-[var(--badge-info-text)]">
+        Logic-Arrows.io
+      </span>
+      <span class="text-xs font-medium text-[var(--badge-info-text)]/80">https://logic-arrows.io ↗</span>
+    </a>
+
+    <div class="mt-8 grid gap-3 sm:grid-cols-2">
+      {sections.map((section) => (
+        <a
+          href={withBase(section.href)}
+          class:list={['la-card la-card-hover group block p-4 !no-underline', section.span]}
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-[var(--base-text-strong)] group-hover:text-[var(--base-link)]">
+              <span data-i18n="ru">{section.title.ru}</span>
+              <span data-i18n="en">{section.title.en}</span>
+            </span>
+            <span class="font-mono text-xs text-[var(--base-text-muted)]">{section.meta}</span>
+          </div>
+          <div class="mt-1 text-xs leading-relaxed text-[var(--base-text-muted)]">
+            <span data-i18n="ru">{section.desc.ru}</span>
+            <span data-i18n="en">{section.desc.en}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </article>
+</BaseLayout>

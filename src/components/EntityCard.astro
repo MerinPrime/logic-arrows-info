@@ -1,0 +1,117 @@
+---
+import { withBase } from '../lib/urls';
+import { ui, getCategoryLabel, getTagLabel } from '../i18n/ui';
+
+interface Props {
+  collection?: 'maps' | 'mods' | 'projects' | 'tech' | 'changelog';
+  href: string;
+  slug: string;
+  titleRu: string;
+  titleEn: string;
+  summaryRu?: string;
+  summaryEn?: string;
+  author?: string;
+  date: string;
+  category?: string;
+  status?: 'active' | 'broken' | 'archived';
+  tags: string[];
+  previewUrl?: string;
+}
+
+const {
+  collection,
+  href,
+  slug,
+  titleRu,
+  titleEn,
+  summaryRu = '',
+  summaryEn = '',
+  author = '',
+  date,
+  category = '',
+  status,
+  tags,
+  previewUrl,
+} = Astro.props;
+
+const categoryLabel = category ? getCategoryLabel(collection, category) : null;
+
+const statusBadgeClass = status
+  ? {
+      active: 'la-badge-success',
+      broken: 'la-badge-danger',
+      archived: '',
+    }[status]
+  : '';
+---
+
+<a
+  href={withBase(href)}
+  data-entity-card
+  data-slug={slug}
+  data-category={category}
+  data-status={status ?? ''}
+  data-tags={tags.join(',')}
+  data-search-ru={`${titleRu} ${summaryRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).ru).join(' ')}`}
+  data-search-en={`${titleEn} ${summaryEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).en).join(' ')}`}
+  class="la-card la-card-hover group flex flex-col overflow-hidden"
+>
+  {previewUrl && (
+    <div class="relative aspect-video w-full overflow-hidden border-b-2 border-[var(--border)] bg-[var(--surface-2)]">
+      <img
+        src={previewUrl}
+        alt={titleRu}
+        loading="lazy"
+        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+    </div>
+  )}
+  <div class="flex flex-1 flex-col gap-2.5 p-4">
+    <div class="flex flex-wrap items-center gap-1.5">
+      {categoryLabel && (
+        <span class="la-badge la-badge-accent">
+          <span data-i18n="ru">{categoryLabel.ru}</span>
+          <span data-i18n="en">{categoryLabel.en}</span>
+        </span>
+      )}
+      {status && (
+        <span class={`la-badge ${statusBadgeClass}`}>
+          <span data-i18n="ru">{ui.status[status].ru}</span>
+          <span data-i18n="en">{ui.status[status].en}</span>
+        </span>
+      )}
+    </div>
+
+    <div class="space-y-1">
+      <h2 class="text-[15px] font-semibold leading-snug text-[var(--text-strong)] group-hover:text-[var(--accent)]">
+        <span data-i18n="ru">{titleRu}</span>
+        <span data-i18n="en">{titleEn}</span>
+      </h2>
+      {(summaryRu || summaryEn) && (
+        <p class="line-clamp-2 text-xs text-[var(--text-muted)]">
+          <span data-i18n="ru">{summaryRu}</span>
+          <span data-i18n="en">{summaryEn}</span>
+        </p>
+      )}
+    </div>
+
+    {tags.length > 0 && (
+      <div class="flex flex-wrap gap-1.5">
+        {tags.slice(0, 4).map((tag) => {
+          const label = getTagLabel(tag);
+          return (
+            <span class="la-tag !py-0.5 !px-2 !text-[11px]">
+              <span data-i18n="ru">{label.ru}</span>
+              <span data-i18n="en">{label.en}</span>
+            </span>
+          );
+        })}
+      </div>
+    )}
+
+    <div class="mt-auto flex items-center justify-between gap-2 border-t-2 border-[var(--border)] pt-2 text-[11px] text-[var(--text-muted)]">
+      <span class="truncate">{author}</span>
+      <time datetime={date} class="shrink-0 font-mono">{date}</time>
+    </div>
+  </div>
+</a>

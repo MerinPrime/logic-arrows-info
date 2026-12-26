@@ -1,0 +1,15 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { getCollection } from '../../lib/content';
+
+export function getStaticPaths() {
+  return getCollection('projects').map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<ProjectLayout entry={entry} />

@@ -1,0 +1,86 @@
+name: Предложить проект (Submit project)
+description: Добавить эмулятор, вьювер или утилиту в каталог / Add an emulator, viewer, or tool to Logic Arrows Info
+title: "[Project]: "
+labels: ["submission", "project"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Форму можно заполнять на **русском** или **английском** — перевод на второй язык добавим при публикации.
+        Укажите **хотя бы одну ссылку** — репозиторий или релиз.
+
+        You can fill out this form in **Russian** or **English** — we will add the second language when publishing.
+        Please provide **at least one link** — repository or release.
+  - type: input
+    id: title
+    attributes:
+      label: Название проекта / Project name
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Автор(ы) / Author(s)
+      description: Если авторов несколько, перечислите их через запятую. / If there are multiple authors, separate them with commas.
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Ссылка на GitHub-репозиторий (если есть) / GitHub repository URL (if any)
+      placeholder: "https://github.com/..."
+    validations:
+      required: false
+  - type: input
+    id: download
+    attributes:
+      label: Ссылка на релиз / скачивание (если есть) / Release or download URL (if any)
+      placeholder: "https://..."
+    validations:
+      required: false
+  - type: input
+    id: category
+    attributes:
+      label: Тип проекта / Category
+      placeholder: "Emulator, Viewer, Tool, Bot..."
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Статус / Status
+      default: 0
+      options:
+        - "Active / Разрабатывается"
+        - "Broken / Сломанный"
+        - "Archived / В архиве"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание / Description
+      description: Расскажите, что делает проект и для чего он нужен. / Describe what the project does and what it is for.
+    validations:
+      required: true
+  - type: textarea
+    id: run_guide
+    attributes:
+      label: Гайд по запуску (необязательно) / How to run (optional)
+      description: Как запустить или использовать проект. / How to run or use the project.
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Скриншоты (необязательно) / Screenshots (optional)
+      description: При желании перетащите сюда скриншоты (`.png`/`.webp`, до 5 МБ). / Optionally drag & drop screenshots (`.png`/`.webp`, up to 5 MB).
+    validations:
+      required: false
+  - type: input
+    id: tags
+    attributes:
+      label: Теги (необязательно) / Tags (optional)
+      placeholder: "emulator, cli, viewer"
+    validations:
+      required: false

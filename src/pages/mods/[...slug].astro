@@ -1,0 +1,15 @@
+---
+import ModLayout from '../../layouts/ModLayout.astro';
+import { getCollection } from '../../lib/content';
+
+export function getStaticPaths() {
+  return getCollection('mods').map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<ModLayout entry={entry} />

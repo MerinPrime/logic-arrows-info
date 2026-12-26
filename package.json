@@ -1,0 +1,24 @@
+{
+  "name": "logic-arrows-info",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/build-search-index.mjs && astro dev",
+    "build": "node scripts/build-search-index.mjs && astro build",
+    "preview": "astro preview",
+    "validate": "node scripts/validate.mjs",
+    "check": "node scripts/validate.mjs && node scripts/build-search-index.mjs && astro build"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.8.0",
+    "tailwindcss": "^4.1.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "marked": "^15.0.0"
+  }
+}

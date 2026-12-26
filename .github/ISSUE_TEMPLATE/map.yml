@@ -1,0 +1,73 @@
+name: Предложить карту / схему (Submit map)
+description: Добавить новую карту или схему в каталог / Add a new map or circuit to Logic Arrows Info
+title: "[Map]: "
+labels: ["submission", "map"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Форму можно заполнять на **русском** или **английском** — перевод на второй язык добавим при публикации.
+        Схемы прикрепляйте **только файлами `.txt` (до 2 МБ) или ссылками** — не вставляйте код схемы текстом.
+
+        You can fill out this form in **Russian** or **English** — we will add the second language when publishing.
+        Attach blueprints **only as `.txt` files (up to 2 MB) or links** — do not paste raw blueprint code as text.
+  - type: input
+    id: title
+    attributes:
+      label: Название карты / Map title
+      placeholder: "1 KB RAM"
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Автор(ы) / Author(s)
+      description: Если авторов несколько, перечислите их через запятую. / If there are multiple authors, separate them with commas.
+      placeholder: "Gulg"
+    validations:
+      required: true
+  - type: dropdown
+    id: gameVersion
+    attributes:
+      label: Версия игры / Game version
+      default: 0
+      options:
+        - Web
+        - Steam
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Категория / Category
+      placeholder: "RAM, CPU, Display, Game..."
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание и характеристики / Description & specs
+      description: Что делает карта, её ключевые характеристики и управление. / Describe what the map does, its key specs, and how to use it.
+    validations:
+      required: true
+  - type: textarea
+    id: blueprints
+    attributes:
+      label: Файлы или ссылки на схемы / Blueprint files or links
+      description: Перетащите `.txt` файлы (до 2 МБ) или вставьте ссылки. Не вставляйте код схемы текстом. Если файлов несколько — подпишите каждый. / Drag & drop `.txt` files (up to 2 MB) or paste links. Do not paste raw blueprint code. Label each file if submitting multiple.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Скриншоты (необязательно) / Screenshots (optional)
+      description: При желании перетащите сюда превью карты (`.png`/`.webp`, до 5 МБ). / Optionally drag & drop preview images (`.png`/`.webp`, up to 5 MB).
+    validations:
+      required: false
+  - type: input
+    id: tags
+    attributes:
+      label: Теги (необязательно) / Tags (optional)
+      placeholder: "ram, memory, 1kb"
+    validations:
+      required: false

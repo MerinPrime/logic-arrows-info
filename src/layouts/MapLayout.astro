@@ -1,0 +1,125 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import BlueprintList from '../components/BlueprintList.astro';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import { assetUrl, withBase } from '../lib/urls';
+import { type EntityEntry } from '../lib/content';
+
+interface Props {
+  entry: EntityEntry<'maps'>;
+}
+
+const { entry } = Astro.props;
+const { data, slug, ru, en, hasRu, hasEn, IndexContent, fileSizes } = entry;
+
+const prevNextMap: Record<
+  string,
+  { prev?: { href: string; labelRu: string; labelEn: string }; next?: { href: string; labelRu: string; labelEn: string } }
+> = {
+  'ram/1kb-gulg': {
+    prev: { href: '/changelog/versions/', labelRu: 'Обновления', labelEn: 'Updates' },
+    next: { href: '/tech/trigger-cell/', labelRu: 'Постоянная ячейка', labelEn: 'Trigger Cell' },
+  },
+};
+const nav = prevNextMap[slug] ?? {};
+---
+
+<BaseLayout
+  titleRu={entry.displayTitleRu}
+  titleEn={entry.displayTitleEn}
+  description={entry.displaySummaryEn || entry.displaySummaryRu}
+  image={data.preview ? assetUrl('maps', slug, data.preview) : undefined}
+  activeNav="maps"
+  prev={nav.prev}
+  next={nav.next}
+>
+  <article class="retype-markdown">
+    <h1>
+      <span data-i18n="ru">{entry.displayTitleRu}</span>
+      <span data-i18n="en">{entry.displayTitleEn}</span>
+    </h1>
+
+    <TranslationNotice hasRu={hasRu} hasEn={hasEn} />
+
+    {data.specs && data.specs.length > 0 && (
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <span data-i18n="ru">Характеристика</span>
+              <span data-i18n="en">Specification</span>
+            </th>
+            <th>
+              <span data-i18n="ru">Значение</span>
+              <span data-i18n="en">Value</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.specs.map((row) => (
+            <tr>
+              <td>
+                <span data-i18n="ru">{row.labelRu}</span>
+                <span data-i18n="en">{row.labelEn}</span>
+              </td>
+              <td>
+                <span data-i18n="ru">{row.valueRu}</span>
+                <span data-i18n="en">{row.valueEn}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+
+    <BlueprintList
+      collection="maps"
+      slug={slug}
+      blueprints={data.blueprints}
+      fileSizes={fileSizes}
+    />
+
+    <!-- Side-by-side preview grid mirroring original Retype 2-column cell/full view -->
+    {data.blueprints.some((b) => b.preview) ? (
+      <div class="my-6 overflow-hidden rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] shadow-[var(--shadow-sm)]">
+        <div class="grid sm:grid-cols-2">
+          {data.blueprints
+            .filter((b) => b.preview)
+            .map((b, i) => {
+              const imgUrl = assetUrl('maps', slug, b.preview!);
+              return (
+                <div class:list={[i === 0 ? 'sm:border-r-2 sm:border-[var(--base-border)]' : 'border-t-2 border-[var(--base-border)] sm:border-t-0']}>
+                  <div class="border-b-2 border-[var(--base-border)] px-5 py-3 text-sm font-medium text-[var(--base-text-strong)]">
+                    {b.label}
+                  </div>
+                  <a href={imgUrl} target="_blank" rel="noopener noreferrer" class="block px-5 py-3">
+                    <img src={imgUrl} alt={b.label} loading="lazy" class="w-full rounded-lg border-2 border-[var(--base-border)]" />
+                  </a>
+                </div>
+              );
+            })}
+        </div>
+      </div>
+    ) : data.preview && (
+      <figure class="my-6">
+        <a href={assetUrl('maps', slug, data.preview)} target="_blank" rel="noopener noreferrer" class="inline-block">
+          <img
+            src={assetUrl('maps', slug, data.preview)}
+            alt={entry.displayTitleRu}
+            loading="lazy"
+            class="max-h-[600px] w-auto rounded-xl border-2 border-[var(--base-border)] shadow-[var(--shadow-sm)]"
+          />
+        </a>
+      </figure>
+    )}
+
+    {ru && <div data-i18n="ru"><ru.Content /></div>}
+    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
+    {en && <div data-i18n="en"><en.Content /></div>}
+    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
+    <div class="empty:hidden"><IndexContent /></div>
+
+    <CtaBanner template="map" />
+  </article>
+</BaseLayout>

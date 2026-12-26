@@ -1,0 +1,1149 @@
+---
+import '../styles/global.css';
+import { ui } from '../i18n/ui';
+import { withBase } from '../lib/urls';
+import { GAME_URL, REPO_URL, issueUrl } from '../lib/config';
+import { getCollection } from '../lib/content';
+
+interface NavLink {
+  href: string;
+  labelRu: string;
+  labelEn: string;
+}
+
+interface Props {
+  title?: string;
+  titleRu?: string;
+  titleEn?: string;
+  description?: string;
+  image?: string;
+  activeNav?: 'home' | 'maps' | 'mods' | 'projects' | 'tech' | 'changelog';
+  prev?: NavLink;
+  next?: NavLink;
+}
+
+const {
+  title,
+  titleRu = title ?? 'Logic Arrows Info',
+  titleEn = title ?? 'Logic Arrows Info',
+  description = 'Logic Arrows Info — maps, blueprints, tech guides, and game updates.',
+  image,
+  activeNav,
+  prev,
+  next,
+} = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : Astro.url.href;
+const ogImagePath = image ?? withBase('/icon.png');
+const ogImageUrl = Astro.site
+  ? new URL(ogImagePath, Astro.site).toString()
+  : ogImagePath;
+
+const mapsEntries = getCollection('maps');
+const modsEntries = getCollection('mods');
+const projectsEntries = getCollection('projects');
+const techEntries = getCollection('tech');
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const basePath = import.meta.env.BASE_URL || '/';
+
+const isCurrent = (href: string) => {
+  const full = withBase(href).replace(/\/+$/, '') || '/';
+  return currentPath === full;
+};
+
+// Ordered sidebar matching original Retype tree
+const techOrder = ['trigger-cell', 'ring-cell', 'advanced-ring-cell'];
+const orderedTech = [...techEntries].sort((a, b) => {
+  const ia = techOrder.indexOf(a.slug);
+  const ib = techOrder.indexOf(b.slug);
+  return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+});
+
+// Dynamically group entries by category folder / metadata
+function groupEntriesByCategory<
+  T extends { slug: string; data: { category: string } },
+>(
+  entries: T[],
+  order: string[],
+  dict: Record<string, { ru: string; en: string }>,
+) {
+  const groupMap = new Map<string, T[]>();
+  for (const item of entries) {
+    const key = (item.slug.includes('/') ? item.slug.split('/')[0] : item.data.category).toLowerCase();
+    const list = groupMap.get(key) ?? [];
+    list.push(item);
+    groupMap.set(key, list);
+  }
+  return [...groupMap.entries()]
+    .sort(([a], [b]) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      if (ia !== -1 || ib !== -1) {
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      }
+      return a.localeCompare(b);
+    })
+    .map(([key, items]) => {
+      const label = dict[key];
+      const fallback = items[0]?.data.category || (key.charAt(0).toUpperCase() + key.slice(1));
+      return {
+        key,
+        labelRu: label?.ru ?? fallback,
+        labelEn: label?.en ?? fallback,
+        entries: items,
+      };
+    });
+}
+
+const mapCategoryGroups = groupEntriesByCategory(
+  mapsEntries,
+  ['ram', 'cpu', 'display', 'logic', 'game', 'other'],
+  ui.mapCategories,
+);
+const projectCategoryGroups = groupEntriesByCategory(
+  projectsEntries,
+  ['emulator', 'viewer', 'tool', 'bot', 'other'],
+  ui.projectCategories,
+);
+---
+
+<!doctype html>
+<html lang="ru" data-lang="ru" data-base={basePath} class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#6d5ce7" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Logic Arrows Info" />
+    <meta property="og:title" content={`${titleRu} | Logic Arrows Info`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" type="image/png" href={withBase('/icon.png')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Onest:wght@500;600;700&display=swap" rel="stylesheet" />
+    <title>{titleRu} | Logic Arrows Info</title>
+    <meta name="la-title-ru" content={`${titleRu} | Logic Arrows Info`} />
+    <meta name="la-title-en" content={`${titleEn} | Logic Arrows Info`} />
+
+    <!-- Zero-flash theme & language init -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var savedTheme = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+          root.classList.toggle('dark', isDark);
+        } catch (e) {}
+
+        try {
+          var savedLang = localStorage.getItem('lang');
+          var navLang = (navigator.language || 'en').toLowerCase();
+          var lang = savedLang === 'ru' || savedLang === 'en'
+            ? savedLang
+            : (navLang.startsWith('ru') ? 'ru' : 'en');
+          root.setAttribute('data-lang', lang);
+          root.setAttribute('lang', lang);
+        } catch (e) {
+          root.setAttribute('data-lang', 'en');
+        }
+      })();
+    </script>
+  </head>
+
+  <body class="flex min-h-full flex-col bg-[var(--base-bg)] text-[var(--base-text)] antialiased">
+    <!-- Retype Header: h-16 md:h-20 -->
+    <header class="sticky top-0 z-30 flex h-16 w-full border-b-2 border-[var(--base-border)] bg-[var(--base-bg)]/85 backdrop-blur-md md:h-20">
+      <div class="flex w-full items-center justify-between pr-4 md:pr-6">
+        <!-- Mobile menu button -->
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          class="ml-3 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] md:hidden cursor-pointer"
+          aria-label="Menu"
+          aria-expanded="false"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M2 4h20v2H2zM2 11h20v2H2zM2 18h20v2H2z" />
+          </svg>
+        </button>
+
+        <!-- Logo block (matches Retype md:w-[300px]) -->
+        <div class="flex h-full items-center justify-between py-2 md:w-[300px] md:shrink-0">
+          <div class="flex items-center px-2 md:px-6">
+            <a href={withBase('/')} class="flex items-center text-xl font-bold leading-snug text-[var(--base-text-strong)] hover:opacity-90" style="font-family: var(--font-display)">
+              <img src={withBase('/icon.png')} alt="" width="24" height="24" class="mr-2.5 h-6 w-6 rounded-md" />
+              <span>Logic Arrows Info</span>
+            </a>
+          </div>
+          <span class="hidden h-8 border-r-2 border-[var(--base-border)] md:inline-block"></span>
+        </div>
+
+        <!-- Top nav + Search + Controls -->
+        <div class="flex flex-1 items-center justify-between">
+          <nav class="hidden items-center md:flex md:pl-6 lg:pl-10" aria-label="Header navigation">
+            <ul class="flex items-center gap-6 text-sm">
+              <li>
+                <a href={withBase('/')} class="whitespace-nowrap text-[var(--base-link)] transition-colors hover:text-[var(--base-link-hover)]">
+                  <span data-i18n="ru">Главная</span>
+                  <span data-i18n="en">Home</span>
+                </a>
+              </li>
+              <li>
+                <a href={GAME_URL} target="_blank" rel="noopener noreferrer" class="whitespace-nowrap text-[var(--base-link)] transition-colors hover:text-[var(--base-link-hover)]">
+                  <span data-i18n="ru">Игра</span>
+                  <span data-i18n="en">Game</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="ml-auto flex items-center gap-2">
+            <!-- Header Search (Retype style with / shortcut) -->
+            <div class="relative hidden md:block md:w-48 lg:w-64">
+              <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--base-text-muted)]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M21.71 20.29l-3.68-3.68A8.963 8.963 0 0020 11c0-4.96-4.04-9-9-9s-9 4.04-9 9 4.04 9 9 9c2.12 0 4.07-.74 5.61-1.97l3.68 3.68c.2.19.45.29.71.29s.51-.1.71-.29c.39-.39.39-1.03 0-1.42zM4 11c0-3.86 3.14-7 7-7s7 3.14 7 7c0 1.92-.78 3.66-2.04 4.93-.01.01-.02.01-.02.01-.01.01-.01.01-.01.02A6.98 6.98 0 0111 18c-3.86 0-7-3.14-7-7z" />
+                </svg>
+              </div>
+              <input
+                id="global-search-input"
+                type="text"
+                data-placeholder-ru="Поиск"
+                data-placeholder-en="Search"
+                placeholder="Поиск"
+                autocomplete="off"
+                class="h-10 w-full rounded-lg border-2 border-[var(--base-border)] bg-[var(--base-surface)] pl-9 pr-8 text-sm text-[var(--base-text)] placeholder:text-[var(--base-text-muted)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/15"
+              />
+              <kbd class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-md border-2 border-[var(--base-border)] px-1.5 py-0.5 font-mono text-[11px] leading-none text-[var(--base-text-muted)]">/</kbd>
+              <div
+                id="global-search-results"
+                class="hidden absolute right-0 top-12 z-50 w-80 max-h-96 overflow-y-auto rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] shadow-lg"
+              ></div>
+            </div>
+
+            <!-- Language toggle -->
+            <button
+              id="lang-toggle"
+              type="button"
+              class="inline-flex h-10 items-center justify-center rounded-lg px-2.5 text-xs font-semibold text-[var(--base-text-muted)] transition-colors hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)] cursor-pointer"
+              title="RU / EN"
+              aria-label="Switch language"
+            >
+              <span data-i18n="ru">RU</span>
+              <span data-i18n="en">EN</span>
+            </button>
+
+            <!-- Theme switch (Retype style icon button) -->
+            <button
+              id="theme-toggle"
+              type="button"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--base-text-muted)] transition-colors hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)] cursor-pointer"
+              aria-label="Toggle theme"
+              title="Theme"
+            >
+              <span class="relative block h-[18px] w-[18px]" aria-hidden="true">
+                <svg data-theme-icon="sun" class="absolute inset-0" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 18a6 6 0 110-12 6 6 0 010 12zm0-2a4 4 0 100-8 4 4 0 000 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.415-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z" />
+                </svg>
+                <svg data-theme-icon="moon" class="absolute inset-0" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M10 7a7 7 0 0012 4.9v.1c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2h.1A6.979 6.979 0 0010 7zm-6 5a8 8 0 0015.062 3.762A9 9 0 018.238 4.938 7.999 7.999 0 004 12z" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body container matching Retype -->
+    <div class="relative flex w-full flex-1">
+      <!-- Left Sidebar (Retype md:w-[300px]) -->
+      <aside
+        id="sidebar-left"
+        class="retype-scroll hidden w-[300px] shrink-0 overflow-y-auto border-r-2 border-[var(--base-border)] bg-[var(--base-bg)] md:sticky md:top-20 md:block md:h-[calc(100vh-5rem)]"
+      >
+        <div class="px-5 py-6">
+          <!-- Sidebar Search -->
+          <div class="relative mb-5">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-[var(--base-text-muted)]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.71 20.29l-3.68-3.68A8.963 8.963 0 0020 11c0-4.96-4.04-9-9-9s-9 4.04-9 9 4.04 9 9 9c2.12 0 4.07-.74 5.61-1.97l3.68 3.68c.2.19.45.29.71.29s.51-.1.71-.29c.39-.39.39-1.03 0-1.42zM4 11c0-3.86 3.14-7 7-7s7 3.14 7 7c0 1.92-.78 3.66-2.04 4.93-.01.01-.02.01-.02.01-.01.01-.01.01-.01.02A6.98 6.98 0 0111 18c-3.86 0-7-3.14-7-7z" />
+              </svg>
+            </div>
+            <input
+              id="sidebar-filter-input"
+              type="text"
+              data-placeholder-ru="Поиск"
+              data-placeholder-en="Search"
+              placeholder="Поиск"
+              class="h-9 w-full rounded-lg border-2 border-[var(--base-border)] bg-[var(--base-surface)] pl-8 pr-3 text-sm text-[var(--base-text)] placeholder:text-[var(--base-text-muted)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/15"
+            />
+          </div>
+
+          <!-- Retype Tree Navigation -->
+          <nav id="sidebar-nav" class="space-y-0.5 text-sm" aria-label="Sidebar">
+            <!-- Информация -->
+            <a
+              href={withBase('/')}
+              data-nav-item
+              data-label="информация information home"
+              class:list={[
+                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors',
+                isCurrent('/')
+                  ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                  : 'text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]',
+              ]}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
+                <path d="M12.97 2.59a1.5 1.5 0 00-1.94 0l-7.5 6.363A1.5 1.5 0 003 10.097V19.5A1.5 1.5 0 004.5 21h4.75a.75.75 0 00.75-.75V14h4v6.25c0 .414.336.75.75.75h4.75a1.5 1.5 0 001.5-1.5v-9.403a1.5 1.5 0 00-.53-1.144l-7.5-6.363z" />
+              </svg>
+              <span data-i18n="ru">Информация</span>
+              <span data-i18n="en">Information</span>
+            </a>
+
+            <!-- Обновления -->
+            <a
+              href={withBase('/changelog/versions/')}
+              data-nav-item
+              data-label="обновления updates changelog versions"
+              class:list={[
+                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors',
+                activeNav === 'changelog'
+                  ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                  : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+              ]}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
+                <path d="M1 12C1 5.925 5.925 1 12 1s11 4.925 11 11-4.925 11-11 11S1 18.075 1 12Zm11.575-4.75a.825.825 0 1 0-1.65 0v5.5c0 .296.159.57.416.716l3.5 2a.825.825 0 0 0 .818-1.432l-3.084-1.763Z" />
+              </svg>
+              <span data-i18n="ru">Обновления</span>
+              <span data-i18n="en">Updates</span>
+            </a>
+
+            <!-- Карты -> ОЗУ -->
+            <details open data-nav-group data-group-id="maps" data-expanded="true" data-group-label="карты maps" class="group pt-1">
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                <span class="flex items-center gap-2.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
+                    <path d="M2 4.75C2 3.784 2.784 3 3.75 3h4.971c.58 0 1.12.286 1.447.765l1.404 2.063c.046.069.124.11.207.11h8.471c.966 0 1.75.783 1.75 1.75V19.25A1.75 1.75 0 0 1 20.25 21H3.75A1.75 1.75 0 0 1 2 19.25Z" />
+                  </svg>
+                  <span data-i18n="ru">Карты</span>
+                  <span data-i18n="en">Maps</span>
+                </span>
+                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                </svg>
+              </summary>
+              <div data-group-body class="sidebar-group-body">
+                <div class="sidebar-group-inner">
+                  <div class="mt-0.5 space-y-0.5 pl-4">
+                    {mapCategoryGroups.map((group) => (
+                      <details
+                        open
+                        data-nav-group
+                        data-group-id={`maps:${group.key}`}
+                        data-expanded="true"
+                        data-group-label={`${group.labelRu} ${group.labelEn} ${group.key}`.toLowerCase()}
+                        class="group/sub"
+                      >
+                        <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                          <span>
+                            <span data-i18n="ru">{group.labelRu}</span>
+                            <span data-i18n="en">{group.labelEn}</span>
+                          </span>
+                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                          </svg>
+                        </summary>
+                        <div data-group-body class="sidebar-group-body">
+                          <div class="sidebar-group-inner">
+                            <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
+                              {group.entries.map((m) => (
+                                <a
+                                  href={withBase(`/maps/${m.slug}/`)}
+                                  data-nav-item
+                                  data-label={`${m.displayTitleRu} ${m.displayTitleEn} ${m.data.tags.join(' ')}`.toLowerCase()}
+                                  class:list={[
+                                    'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                    isCurrent(`/maps/${m.slug}/`)
+                                      ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                                      : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                                  ]}
+                                >
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
+                                    <path d="M5 2.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z" />
+                                  </svg>
+                                  <span data-i18n="ru">{m.displayTitleRu}</span>
+                                  <span data-i18n="en">{m.displayTitleEn}</span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </details>
+                    ))}
+                    <a
+                      href={withBase('/maps/')}
+                      data-nav-item
+                      data-label="каталог карт озу ram maps"
+                      class:list={[
+                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                        isCurrent('/maps/')
+                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                      ]}
+                    >
+                      <span data-i18n="ru">Все карты</span>
+                      <span data-i18n="en">All maps</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Моды -->
+            <details open data-nav-group data-group-id="mods" data-expanded="true" data-group-label="моды mods" class="group pt-1">
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                <span class="flex items-center gap-2.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
+                    <path d="M12.876.64V.639l8.25 4.763c.541.313.875.89.875 1.515v9.525a1.75 1.75 0 0 1-.875 1.516l-8.25 4.762a1.748 1.748 0 0 1-1.75 0l-8.25-4.763a1.75 1.75 0 0 1-.875-1.515V6.917c0-.625.334-1.202.875-1.515L11.126.64a1.748 1.748 0 0 1 1.75 0Zm-1 1.732L4.25 6.774 12 11.248l7.75-4.474-7.626-4.402a.25.25 0 0 0-.25 0ZM3.5 8.073v8.369c0 .089.048.172.125.216l7.625 4.402v-8.513L3.5 8.073Zm9.25 12.987 7.625-4.402a.248.248 0 0 0 .125-.216V8.073l-7.75 4.474v8.513Z" />
+                  </svg>
+                  <span data-i18n="ru">{ui.nav.mods.ru}</span>
+                  <span data-i18n="en">{ui.nav.mods.en}</span>
+                </span>
+                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                </svg>
+              </summary>
+              <div data-group-body class="sidebar-group-body">
+                <div class="sidebar-group-inner">
+                  <div class="mt-0.5 space-y-0.5 pl-4">
+                    <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
+                      {modsEntries.map((m) => (
+                        <a
+                          href={withBase(`/mods/${m.slug}/`)}
+                          data-nav-item
+                          data-label={`${m.displayTitleRu} ${m.displayTitleEn} ${m.data.tags.join(' ')}`.toLowerCase()}
+                          class:list={[
+                            'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                            isCurrent(`/mods/${m.slug}/`)
+                              ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                              : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                          ]}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
+                            <path d="M5 2.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z" />
+                          </svg>
+                          <span data-i18n="ru">{m.displayTitleRu}</span>
+                          <span data-i18n="en">{m.displayTitleEn}</span>
+                        </a>
+                      ))}
+                    </div>
+                    <a
+                      href={withBase('/mods/')}
+                      data-nav-item
+                      data-label="все моды каталог mods all mods"
+                      class:list={[
+                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                        isCurrent('/mods/')
+                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                      ]}
+                    >
+                      <span data-i18n="ru">Все моды</span>
+                      <span data-i18n="en">All mods</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Проекты -->
+            <details open data-nav-group data-group-id="projects" data-expanded="true" data-group-label="проекты projects emulators tools" class="group pt-1">
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                <span class="flex items-center gap-2.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
+                    <path d="M9.53 16.03a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06l3.5-3.5a.75.75 0 1 1 1.06 1.06L6.56 12l2.97 2.97a.75.75 0 0 1 0 1.06Zm4.94 0a.75.75 0 0 1 0-1.06L17.44 12l-2.97-2.97a.75.75 0 1 1 1.06-1.06l3.5 3.5a.75.75 0 0 1 0 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0Z" />
+                  </svg>
+                  <span data-i18n="ru">{ui.nav.projects.ru}</span>
+                  <span data-i18n="en">{ui.nav.projects.en}</span>
+                </span>
+                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                </svg>
+              </summary>
+              <div data-group-body class="sidebar-group-body">
+                <div class="sidebar-group-inner">
+                  <div class="mt-0.5 space-y-0.5 pl-4">
+                    {projectCategoryGroups.map((group) => (
+                      <details
+                        open
+                        data-nav-group
+                        data-group-id={`projects:${group.key}`}
+                        data-expanded="true"
+                        data-group-label={`${group.labelRu} ${group.labelEn} ${group.key}`.toLowerCase()}
+                        class="group/sub"
+                      >
+                        <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                          <span>
+                            <span data-i18n="ru">{group.labelRu}</span>
+                            <span data-i18n="en">{group.labelEn}</span>
+                          </span>
+                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                          </svg>
+                        </summary>
+                        <div data-group-body class="sidebar-group-body">
+                          <div class="sidebar-group-inner">
+                            <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
+                              {group.entries.map((p) => (
+                                <a
+                                  href={withBase(`/projects/${p.slug}/`)}
+                                  data-nav-item
+                                  data-label={`${p.displayTitleRu} ${p.displayTitleEn} ${p.data.tags.join(' ')}`.toLowerCase()}
+                                  class:list={[
+                                    'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                    isCurrent(`/projects/${p.slug}/`)
+                                      ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                                      : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                                  ]}
+                                >
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
+                                    <path d="M5 2.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z" />
+                                  </svg>
+                                  <span data-i18n="ru">{p.displayTitleRu}</span>
+                                  <span data-i18n="en">{p.displayTitleEn}</span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </details>
+                    ))}
+                    <a
+                      href={withBase('/projects/')}
+                      data-nav-item
+                      data-label="все проекты каталог projects emulators tools all projects"
+                      class:list={[
+                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                        isCurrent('/projects/')
+                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                      ]}
+                    >
+                      <span data-i18n="ru">Все проекты</span>
+                      <span data-i18n="en">All projects</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Технологии китайцев -> ОЗУ -->
+            <details open data-nav-group data-group-id="tech" data-expanded="true" data-group-label="технологии китайцев ram evolution tech" class="group pt-1">
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                <span class="flex items-center gap-2.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
+                    <path d="M13.974 8.114a3.573 3.573 0 1 0-3.947 0c-.302.21-.57.467-.79.762H3.708a.75.75 0 1 0 0 1.5h4.885a2.93 2.93 0 0 0-.026.188l-.814 7.267-.499 4.142a.75.75 0 1 0 1.49.18l.42-3.486h5.67l.42 3.485a.75.75 0 0 0 1.49-.18l-.5-4.142-.813-7.266a3.502 3.502 0 0 0-.026-.188h4.885a.75.75 0 1 0 0-1.5h-5.527a3.466 3.466 0 0 0-.79-.762Zm.099-2.979a2.073 2.073 0 1 1-4.146 0 2.073 2.073 0 0 1 4.146 0Z" />
+                  </svg>
+                  <span data-i18n="ru">Технологии китайцев</span>
+                  <span data-i18n="en">RAM Evolution</span>
+                </span>
+                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                </svg>
+              </summary>
+              <div data-group-body class="sidebar-group-body">
+                <div class="sidebar-group-inner">
+                  <div class="mt-0.5 space-y-0.5 pl-4">
+                    <details open data-nav-group data-group-id="tech:ram" data-expanded="true" data-group-label="озу ram" class="group/sub">
+                      <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                        <span>
+                          <span data-i18n="ru">ОЗУ</span>
+                          <span data-i18n="en">RAM</span>
+                        </span>
+                        <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                          <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                        </svg>
+                      </summary>
+                      <div data-group-body class="sidebar-group-body">
+                        <div class="sidebar-group-inner">
+                          <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
+                            {orderedTech.map((t) => (
+                              <a
+                                href={withBase(`/tech/${t.slug}/`)}
+                                data-nav-item
+                                data-label={`${t.displayTitleRu} ${t.displayTitleEn} ${t.data.tags.join(' ')}`.toLowerCase()}
+                                class:list={[
+                                  'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                  isCurrent(`/tech/${t.slug}/`)
+                                    ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                                    : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                                ]}
+                              >
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
+                                  <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+                                  <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z" />
+                                </svg>
+                                <span data-i18n="ru">{t.displayTitleRu}</span>
+                                <span data-i18n="en">{t.displayTitleEn}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                    <a
+                      href={withBase('/tech/')}
+                      data-nav-item
+                      data-label="технологии гайды tech guides"
+                      class:list={[
+                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                        isCurrent('/tech/')
+                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                      ]}
+                    >
+                      <span data-i18n="ru">Все технологии</span>
+                      <span data-i18n="en">All tech guides</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <div id="sidebar-filter-empty" class="hidden px-2.5 py-3 text-xs text-[var(--base-text-muted)]">
+              <span data-i18n="ru">Ничего не найдено</span>
+              <span data-i18n="en">No results found</span>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Zero-flash sidebar state restore -->
+      <script is:inline>
+        (function () {
+          try {
+            var saved = JSON.parse(localStorage.getItem('la:sidebar-groups') || '{}');
+            if (saved && typeof saved === 'object') {
+              document.querySelectorAll('#sidebar-nav [data-nav-group][data-group-id]').forEach(function (el) {
+                var id = el.getAttribute('data-group-id');
+                if (id && saved[id] === false) {
+                  el.setAttribute('data-expanded', 'false');
+                  el.open = false;
+                }
+              });
+            }
+          } catch (e) {}
+
+          try {
+            var sidebar = document.getElementById('sidebar-left');
+            var scrollTop = sessionStorage.getItem('la:sidebar-scroll');
+            if (sidebar && scrollTop !== null) {
+              sidebar.scrollTop = Number(scrollTop) || 0;
+            }
+          } catch (e) {}
+        })();
+      </script>
+
+      <!-- Mobile drawer -->
+      <div id="mobile-sidebar" class="hidden fixed inset-0 z-50 md:hidden">
+        <div id="mobile-sidebar-backdrop" class="absolute inset-0 bg-black/50"></div>
+        <aside class="relative h-full w-72 max-w-[85vw] overflow-y-auto border-r-2 border-[var(--base-border)] bg-[var(--base-bg)] p-5">
+          <div class="mb-4 flex items-center justify-between border-b-2 border-[var(--base-border)] pb-3">
+            <span class="flex items-center font-bold text-[var(--base-text-strong)]" style="font-family: var(--font-display)">
+              <img src={withBase('/icon.png')} alt="" width="24" height="24" class="mr-2.5 h-6 w-6 rounded-md" />
+              Logic Arrows Info
+            </span>
+            <button id="mobile-sidebar-close" type="button" class="rounded-lg px-2 py-1 text-[var(--base-text-muted)] cursor-pointer">✕</button>
+          </div>
+          <!-- Mobile Global Search -->
+          <div class="relative mb-4">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-[var(--base-text-muted)]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21.71 20.29l-3.68-3.68A8.963 8.963 0 0020 11c0-4.96-4.04-9-9-9s-9 4.04-9 9 4.04 9 9 9c2.12 0 4.07-.74 5.61-1.97l3.68 3.68c.2.19.45.29.71.29s.51-.1.71-.29c.39-.39.39-1.03 0-1.42zM4 11c0-3.86 3.14-7 7-7s7 3.14 7 7c0 1.92-.78 3.66-2.04 4.93-.01.01-.02.01-.02.01-.01.01-.01.01-.01.02A6.98 6.98 0 0111 18c-3.86 0-7-3.14-7-7z" />
+              </svg>
+            </div>
+            <input
+              id="mobile-search-input"
+              type="text"
+              data-placeholder-ru="Поиск"
+              data-placeholder-en="Search"
+              placeholder="Поиск"
+              autocomplete="off"
+              class="h-9 w-full rounded-lg border-2 border-[var(--base-border)] bg-[var(--base-surface)] pl-8 pr-3 text-sm text-[var(--base-text)] placeholder:text-[var(--base-text-muted)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/15"
+            />
+            <div
+              id="mobile-search-results"
+              class="hidden absolute left-0 right-0 top-11 z-50 max-h-72 overflow-y-auto rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] shadow-lg"
+            ></div>
+          </div>
+          <nav class="space-y-1 text-sm">
+            <a href={withBase('/')} class="block rounded-lg px-2.5 py-2 hover:bg-[var(--base-item-bg-hover)]">
+              <span data-i18n="ru">Информация</span>
+              <span data-i18n="en">Information</span>
+            </a>
+            <a href={withBase('/changelog/versions/')} class="block rounded-lg px-2.5 py-2 hover:bg-[var(--base-item-bg-hover)]">
+              <span data-i18n="ru">Обновления</span>
+              <span data-i18n="en">Updates</span>
+            </a>
+            <a href={withBase('/maps/')} class="block rounded-lg px-2.5 py-2 font-semibold text-[var(--base-text-strong)]">
+              <span data-i18n="ru">Карты</span>
+              <span data-i18n="en">Maps</span>
+            </a>
+            <div class="ml-3 space-y-2 border-l-2 border-[var(--base-border)] pl-3">
+              {mapCategoryGroups.map((group) => (
+                <div class="space-y-0.5">
+                  <div class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)]">
+                    <span data-i18n="ru">{group.labelRu}</span>
+                    <span data-i18n="en">{group.labelEn}</span>
+                  </div>
+                  {group.entries.map((m) => (
+                    <a href={withBase(`/maps/${m.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
+                      <span data-i18n="ru">{m.displayTitleRu}</span>
+                      <span data-i18n="en">{m.displayTitleEn}</span>
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <a href={withBase('/mods/')} class="block rounded-lg px-2.5 py-2 font-semibold text-[var(--base-text-strong)]">
+              <span data-i18n="ru">{ui.nav.mods.ru}</span>
+              <span data-i18n="en">{ui.nav.mods.en}</span>
+            </a>
+            {modsEntries.length > 0 && (
+              <div class="ml-3 space-y-0.5 border-l-2 border-[var(--base-border)] pl-3">
+                {modsEntries.map((m) => (
+                  <a href={withBase(`/mods/${m.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
+                    <span data-i18n="ru">{m.displayTitleRu}</span>
+                    <span data-i18n="en">{m.displayTitleEn}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+            <a href={withBase('/projects/')} class="block rounded-lg px-2.5 py-2 font-semibold text-[var(--base-text-strong)]">
+              <span data-i18n="ru">{ui.nav.projects.ru}</span>
+              <span data-i18n="en">{ui.nav.projects.en}</span>
+            </a>
+            {projectCategoryGroups.length > 0 && (
+              <div class="ml-3 space-y-2 border-l-2 border-[var(--base-border)] pl-3">
+                {projectCategoryGroups.map((group) => (
+                  <div class="space-y-0.5">
+                    <div class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)]">
+                      <span data-i18n="ru">{group.labelRu}</span>
+                      <span data-i18n="en">{group.labelEn}</span>
+                    </div>
+                    {group.entries.map((p) => (
+                      <a href={withBase(`/projects/${p.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
+                        <span data-i18n="ru">{p.displayTitleRu}</span>
+                        <span data-i18n="en">{p.displayTitleEn}</span>
+                      </a>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+            <a href={withBase('/tech/')} class="block rounded-lg px-2.5 py-2 font-semibold text-[var(--base-text-strong)]">
+              <span data-i18n="ru">Технологии китайцев</span>
+              <span data-i18n="en">RAM Evolution</span>
+            </a>
+            <div class="ml-3 space-y-0.5 border-l-2 border-[var(--base-border)] pl-3">
+              {orderedTech.map((t) => (
+                <a href={withBase(`/tech/${t.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
+                  <span data-i18n="ru">{t.displayTitleRu}</span>
+                  <span data-i18n="en">{t.displayTitleEn}</span>
+                </a>
+              ))}
+            </div>
+            <a href={GAME_URL} target="_blank" rel="noopener noreferrer" class="mt-3 block rounded-lg border-2 border-[var(--base-border)] px-2.5 py-2 text-[var(--base-link)]">
+              logic-arrows.io ↗
+            </a>
+          </nav>
+        </aside>
+      </div>
+
+      <!-- Main content column (Retype centered prose) -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <main class="mx-auto w-full max-w-[820px] flex-1 px-6 py-10 md:px-12 lg:py-12">
+          <slot />
+
+          {(prev || next) && (
+            <nav class="mt-14 grid gap-3 sm:grid-cols-2" aria-label="Pagination">
+              {prev && (
+                <a
+                  href={withBase(prev.href)}
+                  class="la-card la-card-hover flex items-center px-5 py-4 font-medium text-[var(--base-link)]"
+                >
+                  <svg class="mr-3 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19 11H7.41l5.29-5.29a.996.996 0 10-1.41-1.41l-7 7a1 1 0 000 1.42l7 7a1.024 1.024 0 001.42-.01.996.996 0 000-1.41L7.41 13H19c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                  </svg>
+                  <span>
+                    <span class="block text-xs font-normal text-[var(--base-text-muted)]">
+                      <span data-i18n="ru">Назад</span>
+                      <span data-i18n="en">Previous</span>
+                    </span>
+                    <span class="mt-0.5 block text-sm">
+                      <span data-i18n="ru">{prev.labelRu}</span>
+                      <span data-i18n="en">{prev.labelEn}</span>
+                    </span>
+                  </span>
+                </a>
+              )}
+              {next && (
+                <a
+                  href={withBase(next.href)}
+                  class:list={[
+                    'la-card la-card-hover flex items-center justify-end px-5 py-4 text-right font-medium text-[var(--base-link)]',
+                    !prev && 'sm:col-start-2',
+                  ]}
+                >
+                  <span>
+                    <span class="block text-xs font-normal text-[var(--base-text-muted)]">
+                      <span data-i18n="ru">Далее</span>
+                      <span data-i18n="en">Next</span>
+                    </span>
+                    <span class="mt-0.5 block text-sm">
+                      <span data-i18n="ru">{next.labelRu}</span>
+                      <span data-i18n="en">{next.labelEn}</span>
+                    </span>
+                  </span>
+                  <svg class="ml-3 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.92 12.38a1 1 0 00-.22-1.09l-7-7a.996.996 0 10-1.41 1.41l5.3 5.3H5c-.55 0-1 .45-1 1s.45 1 1 1h11.59l-5.29 5.29a.996.996 0 000 1.41c.19.2.44.3.7.3s.51-.1.71-.29l7-7c.09-.09.16-.21.21-.33z" />
+                  </svg>
+                </a>
+              )}
+            </nav>
+          )}
+        </main>
+
+        <footer class="mt-auto border-t-2 border-[var(--base-border)] px-6 py-6 text-xs text-[var(--base-text-muted)] md:px-12">
+          <div class="mx-auto flex max-w-[820px] flex-wrap items-center justify-between gap-3">
+            <span>© Logic Arrows Info</span>
+            <div class="flex flex-wrap items-center gap-4">
+              <a href={issueUrl('bug')} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--base-link)]">
+                <span data-i18n="ru">{ui.cta.bugLink.ru}</span>
+                <span data-i18n="en">{ui.cta.bugLink.en}</span>
+              </a>
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--base-link)]">
+                GitHub
+              </a>
+              <a href={GAME_URL} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--base-link)]">
+                logic-arrows.io
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      interface SearchItem {
+        collection: string;
+        slug: string;
+        lang: 'ru' | 'en';
+        title: string;
+        summary: string;
+        text: string;
+      }
+
+      const root = document.documentElement;
+      const base = (root.getAttribute('data-base') || '/').replace(/\/+$/, '');
+
+      function getLang(): 'ru' | 'en' {
+        return root.getAttribute('data-lang') === 'en' ? 'en' : 'ru';
+      }
+
+      function syncLocalizedMeta() {
+        const lang = getLang();
+        const meta = document.querySelector(`meta[name="la-title-${lang}"]`);
+        if (meta && meta.getAttribute('content')) {
+          document.title = meta.getAttribute('content')!;
+        }
+        document.querySelectorAll<HTMLInputElement>('input[data-placeholder-ru][data-placeholder-en]').forEach((inp) => {
+          inp.placeholder = inp.getAttribute(`data-placeholder-${lang}`) || '';
+        });
+      }
+
+      syncLocalizedMeta();
+
+      document.getElementById('lang-toggle')?.addEventListener('click', () => {
+        const next = getLang() === 'ru' ? 'en' : 'ru';
+        root.setAttribute('data-lang', next);
+        root.setAttribute('lang', next);
+        try {
+          localStorage.setItem('lang', next);
+        } catch {}
+        syncLocalizedMeta();
+        window.dispatchEvent(new CustomEvent('la:lang-change', { detail: { lang: next } }));
+      });
+
+      let themeTransitionTimer: number | undefined;
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const nextIsDark = !root.classList.contains('dark');
+        const prefersReducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!prefersReducedMotion) {
+          if (themeTransitionTimer !== undefined) {
+            window.clearTimeout(themeTransitionTimer);
+          }
+          root.classList.add('theme-transition');
+          void root.offsetWidth;
+          root.classList.toggle('dark', nextIsDark);
+          themeTransitionTimer = window.setTimeout(() => {
+            root.classList.remove('theme-transition');
+            themeTransitionTimer = undefined;
+          }, 340);
+        } else {
+          root.classList.toggle('dark', nextIsDark);
+        }
+
+        try {
+          localStorage.setItem('theme', nextIsDark ? 'dark' : 'light');
+        } catch {}
+      });
+
+      // Sidebar category accordion animation + persistent state
+      const SIDEBAR_GROUPS_KEY = 'la:sidebar-groups';
+      const SIDEBAR_SCROLL_KEY = 'la:sidebar-scroll';
+      const sidebarLeft = document.getElementById('sidebar-left');
+      const navGroups = Array.from(document.querySelectorAll<HTMLDetailsElement>('#sidebar-nav [data-nav-group]'));
+      const closeTimers = new WeakMap<HTMLDetailsElement, number>();
+
+      function loadSidebarGroupState(): Record<string, boolean> {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(SIDEBAR_GROUPS_KEY) || '{}');
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveSidebarGroupState(id: string | null, expanded: boolean) {
+        if (!id) return;
+        try {
+          const state = loadSidebarGroupState();
+          state[id] = expanded;
+          localStorage.setItem(SIDEBAR_GROUPS_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      sidebarLeft?.addEventListener(
+        'scroll',
+        () => {
+          try {
+            sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(sidebarLeft.scrollTop));
+          } catch {}
+        },
+        { passive: true },
+      );
+
+      function setGroupExpanded(
+        group: HTMLDetailsElement,
+        expanded: boolean,
+        immediate = false,
+        persist = false,
+      ) {
+        if (persist) {
+          saveSidebarGroupState(group.getAttribute('data-group-id'), expanded);
+        }
+
+        const existingTimer = closeTimers.get(group);
+        if (existingTimer !== undefined) {
+          window.clearTimeout(existingTimer);
+          closeTimers.delete(group);
+        }
+
+        if (expanded) {
+          if (!group.open) {
+            group.setAttribute('data-expanded', 'false');
+            group.open = true;
+            if (immediate) {
+              group.setAttribute('data-expanded', 'true');
+            } else {
+              void group.offsetHeight;
+              group.setAttribute('data-expanded', 'true');
+            }
+          } else {
+            group.setAttribute('data-expanded', 'true');
+          }
+          return;
+        }
+
+        group.setAttribute('data-expanded', 'false');
+        if (immediate) {
+          group.open = false;
+          return;
+        }
+
+        const body = group.querySelector<HTMLElement>(':scope > [data-group-body]');
+        const finishClose = () => {
+          if (group.getAttribute('data-expanded') === 'false') {
+            group.open = false;
+          }
+        };
+
+        if (body) {
+          const onEnd = (e: TransitionEvent) => {
+            if (e.target === body && e.propertyName === 'grid-template-rows') {
+              body.removeEventListener('transitionend', onEnd);
+              const timer = closeTimers.get(group);
+              if (timer !== undefined) {
+                window.clearTimeout(timer);
+                closeTimers.delete(group);
+              }
+              finishClose();
+            }
+          };
+          body.addEventListener('transitionend', onEnd);
+        }
+
+        const timer = window.setTimeout(() => {
+          closeTimers.delete(group);
+          finishClose();
+        }, 260);
+        closeTimers.set(group, timer);
+      }
+
+      for (const group of navGroups) {
+        const summary = group.querySelector<HTMLElement>(':scope > summary');
+        summary?.addEventListener('click', (e) => {
+          e.preventDefault();
+          setGroupExpanded(group, group.getAttribute('data-expanded') !== 'true', false, true);
+        });
+      }
+
+      // Sidebar search
+      const sidebarFilter = document.getElementById('sidebar-filter-input') as HTMLInputElement | null;
+      const navItems = Array.from(document.querySelectorAll<HTMLElement>('#sidebar-nav [data-nav-item]'));
+      const sidebarEmpty = document.getElementById('sidebar-filter-empty');
+      sidebarFilter?.addEventListener('input', () => {
+        const q = sidebarFilter.value.trim().toLowerCase();
+        if (!q) {
+          const saved = loadSidebarGroupState();
+          navItems.forEach((el) => el.classList.remove('hidden'));
+          navGroups.forEach((group) => {
+            group.classList.remove('hidden');
+            const id = group.getAttribute('data-group-id');
+            setGroupExpanded(group, id ? saved[id] !== false : true, true, false);
+          });
+          sidebarEmpty?.classList.add('hidden');
+          return;
+        }
+        for (const el of navItems) {
+          const label = (el.getAttribute('data-label') || '').toLowerCase();
+          let ancestorMatches = false;
+          let parent = el.parentElement?.closest<HTMLElement>('[data-nav-group]') ?? null;
+          while (parent) {
+            if ((parent.getAttribute('data-group-label') || '').toLowerCase().includes(q)) {
+              ancestorMatches = true;
+              break;
+            }
+            parent = parent.parentElement?.closest<HTMLElement>('[data-nav-group]') ?? null;
+          }
+          const matches = label.includes(q) || ancestorMatches;
+          el.classList.toggle('hidden', !matches);
+        }
+        for (let i = navGroups.length - 1; i >= 0; i--) {
+          const group = navGroups[i];
+          const hasVisible = Boolean(group.querySelector('[data-nav-item]:not(.hidden)'));
+          group.classList.toggle('hidden', !hasVisible);
+          if (hasVisible) setGroupExpanded(group, true, true, false);
+        }
+        const anyVisible = navItems.some((el) => !el.classList.contains('hidden'));
+        sidebarEmpty?.classList.toggle('hidden', anyVisible);
+      });
+
+      // Global search dropdowns (desktop header + mobile drawer)
+      const searchInput = document.getElementById('global-search-input') as HTMLInputElement | null;
+      const searchResults = document.getElementById('global-search-results');
+      const mobileSearchInput = document.getElementById('mobile-search-input') as HTMLInputElement | null;
+      const mobileSearchResults = document.getElementById('mobile-search-results');
+      let searchIndex: SearchItem[] = [];
+      let indexLoaded = false;
+
+      async function ensureIndex() {
+        if (indexLoaded) return;
+        indexLoaded = true;
+        try {
+          const res = await fetch(`${base}/search-index.json`);
+          if (res.ok) searchIndex = await res.json();
+        } catch {}
+      }
+
+      function bindGlobalSearch(input: HTMLInputElement | null, results: HTMLElement | null) {
+        if (!input || !results) return;
+        input.addEventListener('focus', ensureIndex);
+        input.addEventListener('input', async () => {
+          await ensureIndex();
+          const q = input.value.trim().toLowerCase();
+          if (q.length < 2) {
+            results.classList.add('hidden');
+            results.innerHTML = '';
+            return;
+          }
+          const lang = getLang();
+          const hits = searchIndex
+            .filter((item) => item.lang === lang && `${item.title} ${item.summary} ${item.text}`.toLowerCase().includes(q))
+            .slice(0, 8);
+          if (hits.length === 0) {
+            results.innerHTML = `<div class="px-4 py-3 text-sm text-[var(--base-text-muted)]">${lang === 'en' ? 'No results found.' : 'К сожалению, ничего не найдено.'}</div>`;
+          } else {
+            results.innerHTML = hits
+              .map(
+                (hit) =>
+                  `<a href="${base}/${hit.collection}/${hit.slug}/" class="block border-b-2 border-[var(--base-border)] last:border-b-0 px-4 py-2.5 hover:bg-[var(--base-item-bg-hover)]">
+                    <div class="text-sm font-medium text-[var(--base-text-strong)]">${hit.title}</div>
+                    <div class="mt-0.5 line-clamp-1 text-xs text-[var(--base-text-muted)]">${hit.summary || hit.collection}</div>
+                  </a>`,
+              )
+              .join('');
+          }
+          results.classList.remove('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!results.contains(e.target as Node) && e.target !== input) {
+            results.classList.add('hidden');
+          }
+        });
+      }
+
+      bindGlobalSearch(searchInput, searchResults);
+      bindGlobalSearch(mobileSearchInput, mobileSearchResults);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          searchInput?.focus();
+        }
+        if (e.key === 'Escape') {
+          searchResults?.classList.add('hidden');
+          mobileSearchResults?.classList.add('hidden');
+          searchInput?.blur();
+          mobileSearchInput?.blur();
+        }
+      });
+
+      // Mobile drawer
+      const mobileSidebar = document.getElementById('mobile-sidebar');
+      const menuBtn = document.getElementById('mobile-menu-toggle');
+      const closeBtn = document.getElementById('mobile-sidebar-close');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      const setOpen = (open: boolean) => {
+        mobileSidebar?.classList.toggle('hidden', !open);
+        menuBtn?.setAttribute('aria-expanded', String(open));
+      };
+      menuBtn?.addEventListener('click', () => setOpen(true));
+      closeBtn?.addEventListener('click', () => setOpen(false));
+      backdrop?.addEventListener('click', () => setOpen(false));
+    </script>
+  </body>
+</html>

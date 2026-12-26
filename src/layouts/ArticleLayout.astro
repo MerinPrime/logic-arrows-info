@@ -1,0 +1,75 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import BlueprintList from '../components/BlueprintList.astro';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import { assetUrl } from '../lib/urls';
+import { type EntityEntry } from '../lib/content';
+
+interface Props {
+  entry: EntityEntry<'tech'> | EntityEntry<'changelog'>;
+}
+
+const { entry } = Astro.props;
+const { collection, slug, data, ru, en, hasRu, hasEn, IndexContent, fileSizes } = entry;
+
+const ctaTemplate = collection === 'changelog' ? 'bug' : 'tech';
+
+const pagination: Record<
+  string,
+  { prev?: { href: string; labelRu: string; labelEn: string }; next?: { href: string; labelRu: string; labelEn: string } }
+> = {
+  versions: {
+    prev: { href: '/', labelRu: 'Информация', labelEn: 'Information' },
+    next: { href: '/maps/ram/1kb-gulg/', labelRu: '1 КБ | От Gulg', labelEn: '1 KB | By Gulg' },
+  },
+  'trigger-cell': {
+    prev: { href: '/maps/ram/1kb-gulg/', labelRu: '1 КБ | От Gulg', labelEn: '1 KB | By Gulg' },
+    next: { href: '/tech/ring-cell/', labelRu: 'Кольцевая ячейка', labelEn: 'Ring Cell' },
+  },
+  'ring-cell': {
+    prev: { href: '/tech/trigger-cell/', labelRu: 'Постоянная ячейка', labelEn: 'Trigger Cell' },
+    next: { href: '/tech/advanced-ring-cell/', labelRu: 'Улучшенная кольцевая ячейка', labelEn: 'Advanced Ring Cell' },
+  },
+  'advanced-ring-cell': {
+    prev: { href: '/tech/ring-cell/', labelRu: 'Кольцевая ячейка', labelEn: 'Ring Cell' },
+  },
+};
+const nav = pagination[slug] ?? {};
+---
+
+<BaseLayout
+  titleRu={entry.displayTitleRu}
+  titleEn={entry.displayTitleEn}
+  description={entry.displaySummaryEn || entry.displaySummaryRu}
+  image={data.preview ? assetUrl(collection, slug, data.preview) : undefined}
+  activeNav={collection}
+  prev={nav.prev}
+  next={nav.next}
+>
+  <article class="retype-markdown">
+    <h1>
+      <span data-i18n="ru">{entry.displayTitleRu}</span>
+      <span data-i18n="en">{entry.displayTitleEn}</span>
+    </h1>
+
+    <TranslationNotice hasRu={hasRu} hasEn={hasEn} />
+
+    {ru && <div data-i18n="ru"><ru.Content /></div>}
+    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
+    {en && <div data-i18n="en"><en.Content /></div>}
+    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
+    <div class="empty:hidden"><IndexContent /></div>
+
+    {data.blueprints && data.blueprints.length > 0 && (
+      <BlueprintList
+        collection={collection}
+        slug={slug}
+        blueprints={data.blueprints}
+        fileSizes={fileSizes}
+      />
+    )}
+
+    <CtaBanner template={ctaTemplate} />
+  </article>
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogControls from '../../components/CatalogControls.astro';
+import EntityCard from '../../components/EntityCard.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { ui } from '../../i18n/ui';
+import { getCollection } from '../../lib/content';
+import { formatAuthors } from '../../lib/schemas';
+import { assetUrl } from '../../lib/urls';
+
+const entries = getCollection('maps');
+const tags = [...new Set(entries.flatMap((e) => e.data.tags))].sort();
+const categories = [...new Set(entries.map((e) => e.data.category))].sort();
+---
+
+<BaseLayout titleRu={ui.nav.maps.ru} titleEn={ui.nav.maps.en} activeNav="maps">
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="text-3xl font-extrabold tracking-tight">
+          <span data-i18n="ru">{ui.nav.maps.ru}</span>
+          <span data-i18n="en">{ui.nav.maps.en}</span>
+        </h1>
+        <p class="text-sm text-[var(--text-muted)]">
+          <span data-i18n="ru">{ui.home.mapsDesc.ru}</span>
+          <span data-i18n="en">{ui.home.mapsDesc.en}</span>
+        </p>
+      </div>
+      <span class="la-badge font-mono">
+        <span data-i18n="ru">{ui.common.resultsCount.ru}:</span>
+        <span data-i18n="en">{ui.common.resultsCount.en}:</span>
+        <span data-results-count>{entries.length}</span>
+      </span>
+    </div>
+
+    <CatalogControls collection="maps" tags={tags} categories={categories} />
+
+    {entries.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map((entry) => (
+          <EntityCard
+            collection="maps"
+            href={`/maps/${entry.slug}/`}
+            slug={entry.slug}
+            titleRu={entry.displayTitleRu}
+            titleEn={entry.displayTitleEn}
+            summaryRu={entry.displaySummaryRu}
+            summaryEn={entry.displaySummaryEn}
+            author={formatAuthors(entry.data.author)}
+            date={entry.data.date}
+            category={entry.data.category}
+            tags={entry.data.tags}
+            previewUrl={entry.data.preview ? assetUrl('maps', entry.slug, entry.data.preview) : undefined}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="la-card p-8 text-center text-sm text-[var(--text-muted)]">
+        <span data-i18n="ru">{ui.common.emptySection.ru}</span>
+        <span data-i18n="en">{ui.common.emptySection.en}</span>
+      </div>
+    )}
+
+    <div data-no-results class="hidden la-card p-8 text-center text-sm text-[var(--text-muted)]">
+      <span data-i18n="ru">{ui.common.noResults.ru}</span>
+      <span data-i18n="en">{ui.common.noResults.en}</span>
+    </div>
+
+    <CtaBanner template="map" />
+  </div>
+</BaseLayout>

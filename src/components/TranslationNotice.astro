@@ -1,0 +1,21 @@
+---
+import { ui } from '../i18n/ui';
+
+interface Props {
+  hasRu: boolean;
+  hasEn: boolean;
+}
+
+const { hasRu, hasEn } = Astro.props;
+---
+
+{!hasRu && hasEn && (
+  <div data-i18n="ru" class="rounded-xl border-2 border-[var(--accent-2)]/40 bg-[var(--accent-2-soft)] px-4 py-3 text-sm text-[var(--accent-2)]">
+    {ui.common.noTranslation.ru}
+  </div>
+)}
+{!hasEn && hasRu && (
+  <div data-i18n="en" class="rounded-xl border-2 border-[var(--accent-2)]/40 bg-[var(--accent-2-soft)] px-4 py-3 text-sm text-[var(--accent-2)]">
+    {ui.common.noTranslation.en}
+  </div>
+)}

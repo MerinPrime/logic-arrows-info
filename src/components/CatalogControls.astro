@@ -1,0 +1,340 @@
+---
+import { ui, getCategoryLabel, getTagLabel } from '../i18n/ui';
+
+interface Props {
+  collection: 'maps' | 'mods' | 'projects' | 'tech' | 'changelog';
+  tags: string[];
+  categories?: string[];
+}
+
+const { collection, tags, categories = [] } = Astro.props;
+---
+
+<div class="la-card space-y-4 p-4" data-catalog-controls data-collection={collection}>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div class="relative flex-1">
+      <svg
+        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        data-search-input
+        data-placeholder-ru={ui.common.search.ru}
+        data-placeholder-en={ui.common.search.en}
+        placeholder={ui.common.search.ru}
+        class="h-10 w-full rounded-lg border-2 border-[var(--border)] bg-[var(--bg)] pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/20"
+      />
+    </div>
+
+    {categories.length > 0 && (
+      <div class="relative shrink-0" data-category-dropdown>
+        <button
+          type="button"
+          data-dropdown-trigger
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          class="flex h-10 w-full min-w-[180px] items-center justify-between gap-2.5 rounded-lg border-2 border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm font-medium text-[var(--base-text-strong)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/20 cursor-pointer sm:w-auto"
+        >
+          <span data-dropdown-label class="truncate">
+            <span data-i18n="ru">{ui.common.allCategories.ru}</span>
+            <span data-i18n="en">{ui.common.allCategories.en}</span>
+          </span>
+          <svg
+            data-dropdown-chevron
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            class="shrink-0 text-[var(--text-muted)] transition-transform duration-200"
+            aria-hidden="true"
+          >
+            <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+          </svg>
+        </button>
+
+        <div
+          data-dropdown-menu
+          data-open="false"
+          role="listbox"
+          class="la-dropdown-menu absolute right-0 top-[calc(100%+0.5rem)] z-40 min-w-full w-56 rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] p-1.5 shadow-lg"
+        >
+          <button
+            type="button"
+            role="option"
+            aria-selected="true"
+            data-dropdown-option=""
+            data-label-ru={ui.common.allCategories.ru}
+            data-label-en={ui.common.allCategories.en}
+            class="la-dropdown-option"
+          >
+            <span>
+              <span data-i18n="ru">{ui.common.allCategories.ru}</span>
+              <span data-i18n="en">{ui.common.allCategories.en}</span>
+            </span>
+            <svg
+              data-option-check
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              class="shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
+            </svg>
+          </button>
+
+          {categories.map((cat) => {
+            const label = getCategoryLabel(collection, cat);
+            return (
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                data-dropdown-option={cat}
+                data-label-ru={label.ru}
+                data-label-en={label.en}
+                class="la-dropdown-option"
+              >
+                <span>
+                  <span data-i18n="ru">{label.ru}</span>
+                  <span data-i18n="en">{label.en}</span>
+                </span>
+                <svg
+                  data-option-check
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  class="hidden shrink-0"
+                  aria-hidden="true"
+                >
+                  <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
+                </svg>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    )}
+
+    <button
+      type="button"
+      data-clear-filters
+      class="hidden h-10 rounded-lg border-2 border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--base-border-hover)] hover:text-[var(--text)] cursor-pointer"
+    >
+      <span data-i18n="ru">{ui.common.clearFilters.ru}</span>
+      <span data-i18n="en">{ui.common.clearFilters.en}</span>
+    </button>
+  </div>
+
+  {tags.length > 0 && (
+    <div class="flex flex-wrap items-center gap-1.5" data-tag-panel>
+      {tags.map((tag) => {
+        const label = getTagLabel(tag);
+        return (
+          <button
+            type="button"
+            data-tag-btn={tag}
+            aria-pressed="false"
+            class="la-tag la-tag-interactive cursor-pointer"
+          >
+            <span data-i18n="ru">{label.ru}</span>
+            <span data-i18n="en">{label.en}</span>
+          </button>
+        );
+      })}
+    </div>
+  )}
+</div>
+
+<script>
+  interface SearchItem {
+    collection: string;
+    slug: string;
+    lang: 'ru' | 'en';
+    title: string;
+    summary: string;
+    text: string;
+    author: string;
+    category: string;
+    status: string;
+    tags: string[];
+  }
+
+  function initCatalog() {
+    const controls = document.querySelector<HTMLElement>('[data-catalog-controls]');
+    if (!controls) return;
+
+    const collection = controls.getAttribute('data-collection') || '';
+    const searchInput = controls.querySelector<HTMLInputElement>('[data-search-input]');
+    const dropdown = controls.querySelector<HTMLElement>('[data-category-dropdown]');
+    const dropdownTrigger = dropdown?.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+    const dropdownMenu = dropdown?.querySelector<HTMLElement>('[data-dropdown-menu]');
+    const dropdownChevron = dropdown?.querySelector<SVGElement>('[data-dropdown-chevron]');
+    const dropdownLabelRu = dropdown?.querySelector<HTMLElement>('[data-dropdown-label] [data-i18n="ru"]');
+    const dropdownLabelEn = dropdown?.querySelector<HTMLElement>('[data-dropdown-label] [data-i18n="en"]');
+    const dropdownOptions = Array.from(dropdown?.querySelectorAll<HTMLButtonElement>('[data-dropdown-option]') ?? []);
+    const clearBtn = controls.querySelector<HTMLButtonElement>('[data-clear-filters]');
+    const tagButtons = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-tag-btn]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-entity-card]'));
+    const emptyState = document.querySelector<HTMLElement>('[data-no-results]');
+    const countEl = document.querySelector<HTMLElement>('[data-results-count]');
+
+    const selectedTags = new Set<string>();
+    let selectedCategory = '';
+    let indexItems: SearchItem[] = [];
+
+    const base = (document.documentElement.getAttribute('data-base') || '/').replace(/\/+$/, '');
+    fetch(`${base}/search-index.json`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: SearchItem[]) => {
+        indexItems = data.filter((item) => item.collection === collection);
+        applyFilter();
+      })
+      .catch(() => {});
+
+    function setDropdownOpen(open: boolean) {
+      if (!dropdownMenu || !dropdownTrigger) return;
+      dropdownMenu.setAttribute('data-open', String(open));
+      dropdownTrigger.setAttribute('aria-expanded', String(open));
+      dropdownChevron?.classList.toggle('rotate-180', open);
+      dropdownTrigger.classList.toggle('border-[var(--base-link)]', open);
+    }
+
+    function selectCategory(value: string) {
+      selectedCategory = value;
+      for (const opt of dropdownOptions) {
+        const optVal = opt.getAttribute('data-dropdown-option') || '';
+        const isSelected = optVal === value;
+        opt.setAttribute('aria-selected', String(isSelected));
+        opt.querySelector('[data-option-check]')?.classList.toggle('hidden', !isSelected);
+        if (isSelected) {
+          if (dropdownLabelRu) dropdownLabelRu.textContent = opt.getAttribute('data-label-ru') || '';
+          if (dropdownLabelEn) dropdownLabelEn.textContent = opt.getAttribute('data-label-en') || '';
+        }
+      }
+      setDropdownOpen(false);
+      applyFilter();
+    }
+
+    function syncLocalizedInputs() {
+      const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ru';
+      if (searchInput) {
+        searchInput.placeholder =
+          searchInput.getAttribute(`data-placeholder-${lang}`) || searchInput.placeholder;
+      }
+    }
+
+    function applyFilter() {
+      const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ru';
+      const q = (searchInput?.value || '').trim().toLowerCase();
+
+      const matchingSlugs = new Set<string>();
+      if (q && indexItems.length > 0) {
+        for (const item of indexItems) {
+          if (item.lang !== lang) continue;
+          const haystack = `${item.title} ${item.summary} ${item.text} ${item.author} ${item.tags.join(' ')} ${item.category}`.toLowerCase();
+          if (haystack.includes(q)) matchingSlugs.add(item.slug);
+        }
+      }
+
+      let visible = 0;
+      for (const card of cards) {
+        const slug = card.getAttribute('data-slug') || '';
+        const cardCat = card.getAttribute('data-category') || '';
+        const cardTags = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
+        const cardText = (card.getAttribute(`data-search-${lang}`) || '').toLowerCase();
+
+        const matchesQuery =
+          !q || (indexItems.length > 0 ? matchingSlugs.has(slug) : cardText.includes(q));
+        const matchesCat = !selectedCategory || cardCat === selectedCategory;
+        const matchesTags =
+          selectedTags.size === 0 || [...selectedTags].every((t) => cardTags.includes(t));
+
+        const show = matchesQuery && matchesCat && matchesTags;
+        card.classList.toggle('hidden', !show);
+        if (show) visible++;
+      }
+
+      if (countEl) countEl.textContent = String(visible);
+      if (emptyState) emptyState.classList.toggle('hidden', visible > 0 || cards.length === 0);
+      if (clearBtn) {
+        const hasFilters = Boolean(q || selectedCategory || selectedTags.size > 0);
+        clearBtn.classList.toggle('hidden', !hasFilters);
+      }
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    dropdownTrigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = dropdownMenu?.getAttribute('data-open') === 'true';
+      setDropdownOpen(!isOpen);
+    });
+
+    dropdownOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        selectCategory(opt.getAttribute('data-dropdown-option') || '');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (dropdown && !dropdown.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false);
+      }
+    });
+
+    tagButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-tag-btn') || '';
+        if (selectedTags.has(tag)) {
+          selectedTags.delete(tag);
+          btn.setAttribute('data-active', 'false');
+          btn.setAttribute('aria-pressed', 'false');
+        } else {
+          selectedTags.add(tag);
+          btn.setAttribute('data-active', 'true');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+        applyFilter();
+      });
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      selectedTags.clear();
+      tagButtons.forEach((btn) => {
+        btn.setAttribute('data-active', 'false');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      selectCategory('');
+    });
+
+    window.addEventListener('la:lang-change', () => {
+      syncLocalizedInputs();
+      applyFilter();
+    });
+
+    syncLocalizedInputs();
+    applyFilter();
+  }
+
+  initCatalog();
+</script>

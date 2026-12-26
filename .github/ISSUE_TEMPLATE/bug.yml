@@ -1,0 +1,25 @@
+name: Баг сайта или ошибка перевода (Bug / translation)
+description: Сообщить об ошибке на сайте, битой ссылке или неточном переводе / Report a site bug, broken link, or translation issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Страница / Page URL
+      placeholder: "/maps/1kb-ring-2bpc-gulg/"
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание проблемы / Description
+      description: Опишите проблему; при необходимости прикрепите скриншот. / Describe the issue; attach a screenshot if helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Как исправить (необязательно) / Suggested fix (optional)
+    validations:
+      required: false
