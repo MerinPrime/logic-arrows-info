@@ -5,8 +5,6 @@ summary: "Save and load maps in .arrows and Steam .json, snapshots with visual d
 
 A Chromium extension that adds convenient map management tools right inside Logic Arrows: three panels in the top-right corner for files, quick switching, and snapshot history.
 
-Works both with an account and in guest mode.
-
 ## Features
 
 - **Map files (`.arrows` and `.json`)** — save and load maps in both the web format and the Steam format.
