@@ -333,7 +333,7 @@ const projectCategoryGroups = groupEntriesByCategory(
             </a>
 
             <!-- Карты -> ОЗУ -->
-            <details open data-nav-group data-group-id="maps" data-expanded="true" data-group-label="карты maps" class="group pt-1">
+            <details data-nav-group data-group-id="maps" data-expanded="false" data-group-label="карты maps" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                 <a
                   href={withBase('/maps/')}
@@ -359,10 +359,9 @@ const projectCategoryGroups = groupEntriesByCategory(
                   <div class="mt-0.5 space-y-0.5 pl-4">
                     {mapCategoryGroups.map((group) => (
                       <details
-                        open
                         data-nav-group
                         data-group-id={`maps:${group.key}`}
-                        data-expanded="true"
+                        data-expanded="false"
                         data-group-label={`${group.labelRu} ${group.labelEn} ${group.key}`.toLowerCase()}
                         class="group/sub"
                       >
@@ -410,7 +409,7 @@ const projectCategoryGroups = groupEntriesByCategory(
             </details>
 
             <!-- Моды -->
-            <details open data-nav-group data-group-id="mods" data-expanded="true" data-group-label="моды mods" class="group pt-1">
+            <details data-nav-group data-group-id="mods" data-expanded="false" data-group-label="моды mods" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                 <a
                   href={withBase('/mods/')}
@@ -458,7 +457,7 @@ const projectCategoryGroups = groupEntriesByCategory(
             </details>
 
             <!-- Проекты -->
-            <details open data-nav-group data-group-id="projects" data-expanded="true" data-group-label="проекты projects emulators tools" class="group pt-1">
+            <details data-nav-group data-group-id="projects" data-expanded="false" data-group-label="проекты projects emulators tools" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                 <a
                   href={withBase('/projects/')}
@@ -484,10 +483,9 @@ const projectCategoryGroups = groupEntriesByCategory(
                   <div class="mt-0.5 space-y-0.5 pl-4">
                     {projectCategoryGroups.map((group) => (
                       <details
-                        open
                         data-nav-group
                         data-group-id={`projects:${group.key}`}
-                        data-expanded="true"
+                        data-expanded="false"
                         data-group-label={`${group.labelRu} ${group.labelEn} ${group.key}`.toLowerCase()}
                         class="group/sub"
                       >
@@ -535,7 +533,7 @@ const projectCategoryGroups = groupEntriesByCategory(
             </details>
 
             <!-- Технологии китайцев -> ОЗУ -->
-            <details open data-nav-group data-group-id="tech" data-expanded="true" data-group-label="технологии китайцев ram evolution tech" class="group pt-1">
+            <details data-nav-group data-group-id="tech" data-expanded="false" data-group-label="технологии китайцев ram evolution tech" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                 <a
                   href={withBase('/tech/')}
@@ -591,7 +589,7 @@ const projectCategoryGroups = groupEntriesByCategory(
                     </div>
 
                     <!-- Прохождение уровней -> Web / Steam -->
-                    <details open data-nav-group data-group-id="tech:levels" data-expanded="true" data-group-label="прохождение уровней level walkthroughs levels" class="group/sub">
+                    <details data-nav-group data-group-id="tech:levels" data-expanded="false" data-group-label="прохождение уровней level walkthroughs levels" class="group/sub">
                       <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                         <a
                           href={withBase('/tech/?tag=levels')}
@@ -609,7 +607,7 @@ const projectCategoryGroups = groupEntriesByCategory(
                       <div data-group-body class="sidebar-group-body">
                         <div class="sidebar-group-inner">
                           <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2">
-                            <details open data-nav-group data-group-id="tech:levels:steam" data-expanded="true" data-group-label="steam стим" class="group/sub2">
+                            <details data-nav-group data-group-id="tech:levels:steam" data-expanded="false" data-group-label="steam стим" class="group/sub2">
                               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                                 <a href={withBase('/tech/?category=steam')} class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]">Steam</a>
                                 <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
@@ -621,7 +619,7 @@ const projectCategoryGroups = groupEntriesByCategory(
                               <div data-group-body class="sidebar-group-body">
                                 <div class="sidebar-group-inner">
                                   <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2">
-                                    <details open data-nav-group data-group-id="tech:levels:steam:hard" data-expanded="true" data-group-label="hard сложные" class="group/sub3">
+                                    <details data-nav-group data-group-id="tech:levels:steam:hard" data-expanded="false" data-group-label="hard сложные" class="group/sub3">
                                       <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                                         <a href={withBase('/tech/?category=hard')} class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]">Hard</a>
                                         <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
@@ -654,7 +652,7 @@ const projectCategoryGroups = groupEntriesByCategory(
                                       </div>
                                     </details>
 
-                                    <details open data-nav-group data-group-id="tech:levels:steam:tutorial" data-expanded="true" data-group-label="tutorial обучение" class="group/sub3">
+                                    <details data-nav-group data-group-id="tech:levels:steam:tutorial" data-expanded="false" data-group-label="tutorial обучение" class="group/sub3">
                                       <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
                                         <a href={withBase('/tech/?category=tutorial')} class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]">Tutorial</a>
                                         <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
@@ -714,9 +712,9 @@ const projectCategoryGroups = groupEntriesByCategory(
             if (saved && typeof saved === 'object') {
               document.querySelectorAll('#sidebar-nav [data-nav-group][data-group-id]').forEach(function (el) {
                 var id = el.getAttribute('data-group-id');
-                if (id && saved[id] === false) {
-                  el.setAttribute('data-expanded', 'false');
-                  el.open = false;
+                if (id && saved[id] === true) {
+                  el.setAttribute('data-expanded', 'true');
+                  el.open = true;
                 }
               });
             }
@@ -1095,7 +1093,7 @@ const projectCategoryGroups = groupEntriesByCategory(
           navGroups.forEach((group) => {
             group.classList.remove('hidden');
             const id = group.getAttribute('data-group-id');
-            setGroupExpanded(group, id ? saved[id] !== false : true, true, false);
+            setGroupExpanded(group, id ? saved[id] === true : false, true, false);
           });
           sidebarEmpty?.classList.add('hidden');
           return;
