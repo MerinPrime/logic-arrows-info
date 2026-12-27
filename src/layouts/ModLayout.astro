@@ -14,6 +14,7 @@ interface Props {
 const { entry } = Astro.props;
 const { data, slug, ru, en, hasRu, hasEn, IndexContent } = entry;
 const authors = formatAuthors(data.author);
+const authorLabel = Array.isArray(data.author) && data.author.length > 1 ? ui.common.authors : ui.common.author;
 const versions = Array.isArray(data.gameVersions)
   ? data.gameVersions.join(', ')
   : (data.gameVersions ?? '');
@@ -60,8 +61,8 @@ const guideEn = typeof data.guide === 'string' ? data.guide : data.guide?.en;
       <tbody>
         <tr>
           <td>
-            <span data-i18n="ru">{ui.common.author.ru}</span>
-            <span data-i18n="en">{ui.common.author.en}</span>
+            <span data-i18n="ru">{authorLabel.ru}</span>
+            <span data-i18n="en">{authorLabel.en}</span>
           </td>
           <td>{authors}</td>
         </tr>
@@ -123,8 +124,8 @@ const guideEn = typeof data.guide === 'string' ? data.guide : data.guide?.en;
               <path d="M21 14c-.55 0-1 .45-1 1v4c0 .55-.45 1-1 1H5c-.55 0-1-.45-1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 1.65 1.35 3 3 3h14c1.65 0 3-1.35 3-3v-4c0-.55-.45-1-1-1z" />
               <path d="M11.29 15.71c.09.09.2.17.33.22.12.04.25.07.38.07s.26-.03.38-.08.23-.12.33-.22l5-5a.996.996 0 10-1.41-1.41l-3.3 3.3V3c0-.55-.45-1-1-1s-1 .45-1 1v9.59l-3.29-3.3A.996.996 0 106.3 10.7l4.99 5.01z" />
             </svg>
-            <span data-i18n="ru">{ui.common.download.ru}</span>
-            <span data-i18n="en">{ui.common.download.en}</span>
+            <span data-i18n="ru">{data.downloadLabel?.ru ?? ui.common.download.ru}</span>
+            <span data-i18n="en">{data.downloadLabel?.en ?? ui.common.download.en}</span>
           </a>
         )}
         {data.repo && (

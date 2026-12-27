@@ -10,10 +10,11 @@ import { assetUrl } from '../../lib/urls';
 
 const entries = getCollection('mods');
 const tags = [...new Set(entries.flatMap((e) => e.data.tags))].sort();
+const authors = [...new Set(entries.flatMap((e) => (Array.isArray(e.data.author) ? e.data.author : [e.data.author])))].sort();
 ---
 
 <BaseLayout titleRu={ui.nav.mods.ru} titleEn={ui.nav.mods.en} activeNav="mods">
-  <div class="space-y-6">
+  <div class="la-catalog-page space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="space-y-1">
         <h1 class="text-3xl font-extrabold tracking-tight">
@@ -32,7 +33,7 @@ const tags = [...new Set(entries.flatMap((e) => e.data.tags))].sort();
       </span>
     </div>
 
-    <CatalogControls collection="mods" tags={tags} />
+    <CatalogControls collection="mods" tags={tags} authors={authors} />
 
     {entries.length > 0 ? (
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

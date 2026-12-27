@@ -70,8 +70,6 @@ const enVersions = en.versions as Record<string, Partial<Record<SectionKey, stri
         </p>
       )}
 
-      <Tabs id={v.anchor} tabs={tabs} />
-
       <BundleDownload
         collection="changelog"
         slug="versions"
@@ -79,6 +77,8 @@ const enVersions = en.versions as Record<string, Partial<Record<SectionKey, stri
         labelRu={ru.bundleLabel.replace('{version}', v.version)}
         labelEn={en.bundleLabel.replace('{version}', v.version)}
       />
+
+      <Tabs id={v.anchor} tabs={tabs} />
     </>
   );
 })}

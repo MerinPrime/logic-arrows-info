@@ -14,6 +14,7 @@ interface Props {
 const { entry } = Astro.props;
 const { data, slug, ru, en, hasRu, hasEn, IndexContent } = entry;
 const authors = formatAuthors(data.author);
+const authorLabel = Array.isArray(data.author) && data.author.length > 1 ? ui.common.authors : ui.common.author;
 
 const categoryDict = (ui.projectCategories as Record<string, { ru: string; en: string }>)[
   data.category.toLowerCase()
@@ -59,8 +60,8 @@ const statusClass = {
       <tbody>
         <tr>
           <td>
-            <span data-i18n="ru">{ui.common.author.ru}</span>
-            <span data-i18n="en">{ui.common.author.en}</span>
+            <span data-i18n="ru">{authorLabel.ru}</span>
+            <span data-i18n="en">{authorLabel.en}</span>
           </td>
           <td>{authors}</td>
         </tr>

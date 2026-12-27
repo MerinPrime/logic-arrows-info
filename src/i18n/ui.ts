@@ -42,6 +42,14 @@ export const ui = {
 		bot: { ru: "Боты", en: "Bots" },
 		other: { ru: "Другое", en: "Other" },
 	},
+	techCategories: {
+		ram: { ru: "ОЗУ", en: "RAM" },
+		levels: { ru: "Прохождение уровней", en: "Level Walkthroughs" },
+		steam: { ru: "Steam", en: "Steam" },
+		hard: { ru: "Hard", en: "Hard" },
+		tutorial: { ru: "Tutorial", en: "Tutorial" },
+		other: { ru: "Другое", en: "Other" },
+	},
 	tagLabels: {
 		optimization: { ru: "Оптимизация", en: "Optimization" },
 		qol: { ru: "QoL", en: "QoL" },
@@ -64,6 +72,11 @@ export const ui = {
 		wordle: { ru: "Wordle", en: "Wordle" },
 		saves: { ru: "Сохранения", en: "Saves" },
 		snapshots: { ru: "Снимки", en: "Snapshots" },
+		spoiler: { ru: "Спойлер", en: "Spoiler" },
+		levels: { ru: "Уровни", en: "Levels" },
+		steam: { ru: "Steam", en: "Steam" },
+		hard: { ru: "Hard", en: "Hard" },
+		tutorial: { ru: "Tutorial", en: "Tutorial" },
 	},
 	common: {
 		search: {
@@ -72,7 +85,10 @@ export const ui = {
 		},
 		allTags: { ru: "Все теги", en: "All tags" },
 		allCategories: { ru: "Все категории", en: "All categories" },
+		allAuthors: { ru: "Все авторы", en: "All authors" },
+		allValues: { ru: "Все", en: "All" },
 		allStatuses: { ru: "Все статусы", en: "All statuses" },
+		filters: { ru: "Фильтры", en: "Filters" },
 		clearFilters: { ru: "Сбросить", en: "Reset" },
 		noResults: {
 			ru: "По вашему запросу ничего не найдено.",
@@ -85,6 +101,7 @@ export const ui = {
 		published: { ru: "Опубликовано", en: "Published" },
 		updated: { ru: "Обновлено", en: "Updated" },
 		author: { ru: "Автор", en: "Author" },
+		authors: { ru: "Авторы", en: "Authors" },
 		gameVersion: { ru: "Версия игры", en: "Game version" },
 		category: { ru: "Категория", en: "Category" },
 		status: { ru: "Статус", en: "Status" },
@@ -100,6 +117,15 @@ export const ui = {
 		website: { ru: "Сайт", en: "Website" },
 		relatedTech: { ru: "Связанные технологии", en: "Related tech" },
 		relatedMaps: { ru: "Связанные карты", en: "Related maps" },
+		spoilerBadge: { ru: "Спойлер", en: "Spoiler" },
+		spoilerWarning: {
+			ru: "Осторожно: статья содержит спойлеры к прохождению уровня. Нажмите на изображение, чтобы открыть его.",
+			en: "Warning: this article contains level solution spoilers. Click an image to reveal it.",
+		},
+		spoilerHiddenSummary: {
+			ru: "Описание скрыто — статья содержит спойлеры.",
+			en: "Description hidden — this article contains spoilers.",
+		},
 		blueprints: { ru: "Схемы (Blueprints)", en: "Blueprints" },
 		copy: { ru: "Копировать", en: "Copy" },
 		copied: { ru: "Скопировано!", en: "Copied!" },
@@ -133,16 +159,16 @@ export const ui = {
 		browseMaps: { ru: "Смотреть карты", en: "Browse maps" },
 		sectionsTitle: { ru: "Разделы", en: "Sections" },
 		mapsDesc: {
-			ru: "Готовые карты и схемы с копированием и скачиванием blueprint-файлов.",
-			en: "Ready-made maps and circuits with blueprint copy & download.",
+			ru: "Карты и схемы от сообщества.",
+			en: "Community maps and blueprints.",
 		},
 		modsDesc: {
 			ru: "Моды и расширения от сообщества.",
 			en: "Community mods and extensions.",
 		},
 		projectsDesc: {
-			ru: "Эмуляторы, вьюверы и сторонние утилиты.",
-			en: "Emulators, viewers, and third-party utilities.",
+			ru: "Утилиты, эмуляторы и прочие проекты от сообщества.",
+			en: "Community utilities, emulators, and other projects.",
 		},
 		techDesc: {
 			ru: "Эволюция технологий: ячейки памяти, механизмы и гайды.",
@@ -209,7 +235,7 @@ export function getCategoryLabel(
 	const key = category.toLowerCase();
 	const dicts: Record<string, Record<string, LocalizedPair>> = {
 		maps: ui.mapCategories,
-		tech: ui.mapCategories,
+		tech: ui.techCategories,
 		mods: ui.modCategories,
 		projects: ui.projectCategories,
 	};

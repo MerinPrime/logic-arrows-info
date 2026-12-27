@@ -25,6 +25,14 @@ export const mapSchema = z.object({
 	tags: z.array(z.string().min(1)).default([]),
 	preview: z.string().optional(),
 	blueprints: z.array(blueprintSchema).default([]),
+	links: z
+		.array(
+			z.object({
+				label: z.string().min(1),
+				url: z.string().url(),
+			}),
+		)
+		.optional(),
 	relatedTech: z.array(z.string().min(1)).optional(),
 	specs: z
 		.array(
@@ -45,6 +53,12 @@ export const modSchema = z.object({
 	updated: dateString.optional(),
 	repo: z.string().url().optional(),
 	download: z.string().url().optional(),
+	downloadLabel: z
+		.object({
+			ru: z.string().min(1),
+			en: z.string().min(1),
+		})
+		.optional(),
 	guide: z
 		.union([
 			z.string().url(),
@@ -70,6 +84,12 @@ export const projectSchema = z.object({
 	updated: dateString.optional(),
 	repo: z.string().url().optional(),
 	download: z.string().url().optional(),
+	downloadLabel: z
+		.object({
+			ru: z.string().min(1),
+			en: z.string().min(1),
+		})
+		.optional(),
 	website: z.string().url().optional(),
 	category: z.string().min(1),
 	status: z.enum(["active", "broken", "archived"]),
@@ -85,6 +105,7 @@ export const articleSchema = z.object({
 	category: z.string().optional(),
 	tags: z.array(z.string().min(1)).default([]),
 	preview: z.string().optional(),
+	spoiler: z.boolean().optional(),
 	relatedMaps: z.array(z.string().min(1)).optional(),
 	blueprints: z.array(blueprintSchema).optional(),
 });

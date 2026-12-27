@@ -5,14 +5,15 @@ interface Props {
   collection: 'maps' | 'mods' | 'projects' | 'tech' | 'changelog';
   tags: string[];
   categories?: string[];
+  authors?: string[];
 }
 
-const { collection, tags, categories = [] } = Astro.props;
+const { collection, tags, categories = [], authors = [] } = Astro.props;
 ---
 
-<div class="la-card space-y-4 p-4" data-catalog-controls data-collection={collection}>
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-    <div class="relative flex-1">
+<div data-catalog-controls data-collection={collection}>
+  <div class="la-card space-y-3 p-4">
+    <div class="relative">
       <svg
         class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
         width="16"
@@ -36,126 +37,194 @@ const { collection, tags, categories = [] } = Astro.props;
       />
     </div>
 
-    {categories.length > 0 && (
-      <div class="relative shrink-0" data-category-dropdown>
-        <button
-          type="button"
-          data-dropdown-trigger
-          aria-haspopup="listbox"
-          aria-expanded="false"
-          class="flex h-10 w-full min-w-[180px] items-center justify-between gap-2.5 rounded-lg border-2 border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm font-medium text-[var(--base-text-strong)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/20 cursor-pointer sm:w-auto"
-        >
-          <span data-dropdown-label class="truncate">
-            <span data-i18n="ru">{ui.common.allCategories.ru}</span>
-            <span data-i18n="en">{ui.common.allCategories.en}</span>
-          </span>
-          <svg
-            data-dropdown-chevron
-            width="14"
-            height="14"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            class="shrink-0 text-[var(--text-muted)] transition-transform duration-200"
-            aria-hidden="true"
-          >
-            <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
-          </svg>
-        </button>
-
-        <div
-          data-dropdown-menu
-          data-open="false"
-          role="listbox"
-          class="la-dropdown-menu absolute right-0 top-[calc(100%+0.5rem)] z-40 min-w-full w-56 rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] p-1.5 shadow-lg"
-        >
-          <button
-            type="button"
-            role="option"
-            aria-selected="true"
-            data-dropdown-option=""
-            data-label-ru={ui.common.allCategories.ru}
-            data-label-en={ui.common.allCategories.en}
-            class="la-dropdown-option"
-          >
-            <span>
-              <span data-i18n="ru">{ui.common.allCategories.ru}</span>
-              <span data-i18n="en">{ui.common.allCategories.en}</span>
-            </span>
-            <svg
-              data-option-check
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              class="shrink-0"
-              aria-hidden="true"
+    {tags.length > 0 && (
+      <div class="flex flex-wrap items-center gap-1.5" data-tag-panel>
+        {tags.map((tag) => {
+          const label = getTagLabel(tag);
+          return (
+            <button
+              type="button"
+              data-tag-btn={tag}
+              aria-pressed="false"
+              class="la-tag la-tag-interactive cursor-pointer"
             >
-              <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
-            </svg>
-          </button>
+              <span data-i18n="ru">{label.ru}</span>
+              <span data-i18n="en">{label.en}</span>
+            </button>
+          );
+        })}
+      </div>
+    )}
+  </div>
 
-          {categories.map((cat) => {
-            const label = getCategoryLabel(collection, cat);
-            return (
+  <aside class="la-filters-dock" aria-label="Filters">
+    <div class="la-filters-card">
+      <div class="la-filters-heading">
+        <span data-i18n="ru">{ui.common.filters.ru}</span>
+        <span data-i18n="en">{ui.common.filters.en}</span>
+      </div>
+
+      <div class="la-filters-row">
+        {categories.length > 0 && (
+          <div class="relative shrink-0" data-filter-dropdown="category">
+            <button
+              type="button"
+              data-dropdown-trigger
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              class="flex h-10 w-full min-w-[170px] items-center justify-between gap-2.5 rounded-lg border-2 border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm font-medium text-[var(--base-text-strong)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/20 cursor-pointer sm:w-auto"
+            >
+              <span data-dropdown-label class="truncate">
+                <span data-i18n="ru">{ui.common.allCategories.ru}</span>
+                <span data-i18n="en">{ui.common.allCategories.en}</span>
+              </span>
+              <svg
+                data-dropdown-chevron
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                class="shrink-0 text-[var(--text-muted)] transition-transform duration-200"
+                aria-hidden="true"
+              >
+                <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+              </svg>
+            </button>
+
+            <div
+              data-dropdown-menu
+              data-open="false"
+              role="listbox"
+              class="la-dropdown-menu absolute left-0 top-[calc(100%+0.5rem)] z-40 min-w-full w-56 rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] p-1.5 shadow-lg"
+            >
               <button
                 type="button"
                 role="option"
-                aria-selected="false"
-                data-dropdown-option={cat}
-                data-label-ru={label.ru}
-                data-label-en={label.en}
+                aria-selected="true"
+                data-dropdown-option=""
+                data-label-ru={ui.common.allCategories.ru}
+                data-label-en={ui.common.allCategories.en}
                 class="la-dropdown-option"
               >
                 <span>
-                  <span data-i18n="ru">{label.ru}</span>
-                  <span data-i18n="en">{label.en}</span>
+                  <span data-i18n="ru">{ui.common.allCategories.ru}</span>
+                  <span data-i18n="en">{ui.common.allCategories.en}</span>
                 </span>
-                <svg
-                  data-option-check
-                  width="14"
-                  height="14"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                  class="hidden shrink-0"
-                  aria-hidden="true"
-                >
+                <svg data-option-check width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0" aria-hidden="true">
                   <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
                 </svg>
               </button>
-            );
-          })}
-        </div>
+
+              {categories.map((cat) => {
+                const label = getCategoryLabel(collection, cat);
+                return (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected="false"
+                    data-dropdown-option={cat}
+                    data-label-ru={label.ru}
+                    data-label-en={label.en}
+                    class="la-dropdown-option"
+                  >
+                    <span>
+                      <span data-i18n="ru">{label.ru}</span>
+                      <span data-i18n="en">{label.en}</span>
+                    </span>
+                    <svg data-option-check width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="hidden shrink-0" aria-hidden="true">
+                      <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
+                    </svg>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {authors.length > 0 && (
+          <div class="relative shrink-0" data-filter-dropdown="author">
+            <button
+              type="button"
+              data-dropdown-trigger
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              class="flex h-10 w-full min-w-[160px] items-center justify-between gap-2.5 rounded-lg border-2 border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm font-medium text-[var(--base-text-strong)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/20 cursor-pointer sm:w-auto"
+            >
+              <span data-dropdown-label class="truncate">
+                <span data-i18n="ru">{ui.common.allAuthors.ru}</span>
+                <span data-i18n="en">{ui.common.allAuthors.en}</span>
+              </span>
+              <svg
+                data-dropdown-chevron
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                class="shrink-0 text-[var(--text-muted)] transition-transform duration-200"
+                aria-hidden="true"
+              >
+                <path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+              </svg>
+            </button>
+
+            <div
+              data-dropdown-menu
+              data-open="false"
+              role="listbox"
+              class="la-dropdown-menu absolute left-0 top-[calc(100%+0.5rem)] z-40 min-w-full w-56 rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] p-1.5 shadow-lg"
+            >
+              <button
+                type="button"
+                role="option"
+                aria-selected="true"
+                data-dropdown-option=""
+                data-label-ru={ui.common.allAuthors.ru}
+                data-label-en={ui.common.allAuthors.en}
+                class="la-dropdown-option"
+              >
+                <span>
+                  <span data-i18n="ru">{ui.common.allAuthors.ru}</span>
+                  <span data-i18n="en">{ui.common.allAuthors.en}</span>
+                </span>
+                <svg data-option-check width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0" aria-hidden="true">
+                  <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
+                </svg>
+              </button>
+
+              {authors.map((author) => (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="false"
+                  data-dropdown-option={author}
+                  data-label-ru={author}
+                  data-label-en={author}
+                  class="la-dropdown-option"
+                >
+                  <span>{author}</span>
+                  <svg data-option-check width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="hidden shrink-0" aria-hidden="true">
+                    <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    )}
 
-    <button
-      type="button"
-      data-clear-filters
-      class="hidden h-10 rounded-lg border-2 border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--base-border-hover)] hover:text-[var(--text)] cursor-pointer"
-    >
-      <span data-i18n="ru">{ui.common.clearFilters.ru}</span>
-      <span data-i18n="en">{ui.common.clearFilters.en}</span>
-    </button>
-  </div>
+      <!-- Dynamic category metadata (specs) filters -->
+      <div data-specs-panel class="hidden flex-wrap items-center gap-2.5"></div>
 
-  {tags.length > 0 && (
-    <div class="flex flex-wrap items-center gap-1.5" data-tag-panel>
-      {tags.map((tag) => {
-        const label = getTagLabel(tag);
-        return (
-          <button
-            type="button"
-            data-tag-btn={tag}
-            aria-pressed="false"
-            class="la-tag la-tag-interactive cursor-pointer"
-          >
-            <span data-i18n="ru">{label.ru}</span>
-            <span data-i18n="en">{label.en}</span>
-          </button>
-        );
-      })}
+      <button
+        type="button"
+        data-clear-filters
+        class="hidden h-9 shrink-0 rounded-lg border-2 border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--base-border-hover)] hover:text-[var(--text)] cursor-pointer"
+      >
+        <span data-i18n="ru">{ui.common.clearFilters.ru}</span>
+        <span data-i18n="en">{ui.common.clearFilters.en}</span>
+      </button>
     </div>
-  )}
+  </aside>
 </div>
 
 <script>
@@ -172,60 +241,306 @@ const { collection, tags, categories = [] } = Astro.props;
     tags: string[];
   }
 
+  interface SpecRow {
+    labelRu: string;
+    labelEn: string;
+    valueRu: string;
+    valueEn: string;
+  }
+
+  interface SpecFacet {
+    key: string;
+    labelRu: string;
+    labelEn: string;
+    values: Map<string, { ru: string; en: string }>;
+  }
+
+  const CHECK_SVG = `<svg data-option-check width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" /></svg>`;
+  const CHEVRON_SVG = `<svg data-dropdown-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0 text-[var(--text-muted)] transition-transform duration-200" aria-hidden="true"><path d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" /></svg>`;
+
+  function escapeHtml(s: string): string {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function initCatalog() {
     const controls = document.querySelector<HTMLElement>('[data-catalog-controls]');
     if (!controls) return;
 
     const collection = controls.getAttribute('data-collection') || '';
     const searchInput = controls.querySelector<HTMLInputElement>('[data-search-input]');
-    const dropdown = controls.querySelector<HTMLElement>('[data-category-dropdown]');
-    const dropdownTrigger = dropdown?.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
-    const dropdownMenu = dropdown?.querySelector<HTMLElement>('[data-dropdown-menu]');
-    const dropdownChevron = dropdown?.querySelector<SVGElement>('[data-dropdown-chevron]');
-    const dropdownLabelRu = dropdown?.querySelector<HTMLElement>('[data-dropdown-label] [data-i18n="ru"]');
-    const dropdownLabelEn = dropdown?.querySelector<HTMLElement>('[data-dropdown-label] [data-i18n="en"]');
-    const dropdownOptions = Array.from(dropdown?.querySelectorAll<HTMLButtonElement>('[data-dropdown-option]') ?? []);
     const clearBtn = controls.querySelector<HTMLButtonElement>('[data-clear-filters]');
+    const specsPanel = controls.querySelector<HTMLElement>('[data-specs-panel]');
     const tagButtons = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-tag-btn]'));
     const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-entity-card]'));
     const emptyState = document.querySelector<HTMLElement>('[data-no-results]');
     const countEl = document.querySelector<HTMLElement>('[data-results-count]');
 
+    const categoryDropdown = controls.querySelector<HTMLElement>('[data-filter-dropdown="category"]');
+    const authorDropdown = controls.querySelector<HTMLElement>('[data-filter-dropdown="author"]');
+
     const selectedTags = new Set<string>();
+    const selectedSpecs = new Map<string, string>();
     let selectedCategory = '';
+    let selectedAuthor = '';
     let indexItems: SearchItem[] = [];
 
-    const base = (document.documentElement.getAttribute('data-base') || '/').replace(/\/+$/, '');
-    fetch(`${base}/search-index.json`)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data: SearchItem[]) => {
-        indexItems = data.filter((item) => item.collection === collection);
-        applyFilter();
-      })
-      .catch(() => {});
-
-    function setDropdownOpen(open: boolean) {
-      if (!dropdownMenu || !dropdownTrigger) return;
-      dropdownMenu.setAttribute('data-open', String(open));
-      dropdownTrigger.setAttribute('aria-expanded', String(open));
-      dropdownChevron?.classList.toggle('rotate-180', open);
-      dropdownTrigger.classList.toggle('border-[var(--base-link)]', open);
+    // Parse card specs once
+    const cardSpecsMap = new Map<HTMLElement, SpecRow[]>();
+    for (const card of cards) {
+      const raw = card.getAttribute('data-specs') || '';
+      if (!raw) {
+        cardSpecsMap.set(card, []);
+        continue;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        cardSpecsMap.set(card, Array.isArray(parsed) ? parsed : []);
+      } catch {
+        cardSpecsMap.set(card, []);
+      }
     }
 
-    function selectCategory(value: string) {
-      selectedCategory = value;
-      for (const opt of dropdownOptions) {
+    function setDropdownOpen(dropdown: HTMLElement | null, open: boolean) {
+      if (!dropdown) return;
+      const menu = dropdown.querySelector<HTMLElement>('[data-dropdown-menu]');
+      const trigger = dropdown.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+      const chevron = dropdown.querySelector<SVGElement>('[data-dropdown-chevron]');
+      if (!menu || !trigger) return;
+      menu.setAttribute('data-open', String(open));
+      trigger.setAttribute('aria-expanded', String(open));
+      chevron?.classList.toggle('rotate-180', open);
+      trigger.classList.toggle('border-[var(--base-link)]', open);
+    }
+
+    function closeAllDropdowns(except?: HTMLElement | null) {
+      controls.querySelectorAll<HTMLElement>('[data-filter-dropdown]').forEach((dd) => {
+        if (dd !== except) setDropdownOpen(dd, false);
+      });
+    }
+
+    function updateDropdownSelection(dropdown: HTMLElement | null, value: string) {
+      if (!dropdown) return;
+      const labelRu = dropdown.querySelector<HTMLElement>('[data-dropdown-label] [data-i18n="ru"]');
+      const labelEn = dropdown.querySelector<HTMLElement>('[data-dropdown-label] [data-i18n="en"]');
+      const options = Array.from(dropdown.querySelectorAll<HTMLButtonElement>('[data-dropdown-option]'));
+      for (const opt of options) {
         const optVal = opt.getAttribute('data-dropdown-option') || '';
         const isSelected = optVal === value;
         opt.setAttribute('aria-selected', String(isSelected));
         opt.querySelector('[data-option-check]')?.classList.toggle('hidden', !isSelected);
         if (isSelected) {
-          if (dropdownLabelRu) dropdownLabelRu.textContent = opt.getAttribute('data-label-ru') || '';
-          if (dropdownLabelEn) dropdownLabelEn.textContent = opt.getAttribute('data-label-en') || '';
+          if (labelRu) labelRu.textContent = opt.getAttribute('data-label-ru') || '';
+          if (labelEn) labelEn.textContent = opt.getAttribute('data-label-en') || '';
         }
       }
-      setDropdownOpen(false);
-      applyFilter();
+    }
+
+    function bindDropdown(dropdown: HTMLElement | null, onSelect: (value: string) => void) {
+      if (!dropdown) return;
+      const trigger = dropdown.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+      const menu = dropdown.querySelector<HTMLElement>('[data-dropdown-menu]');
+      const options = Array.from(dropdown.querySelectorAll<HTMLButtonElement>('[data-dropdown-option]'));
+
+      trigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = menu?.getAttribute('data-open') === 'true';
+        closeAllDropdowns(isOpen ? null : dropdown);
+        setDropdownOpen(dropdown, !isOpen);
+      });
+
+      options.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const val = opt.getAttribute('data-dropdown-option') || '';
+          updateDropdownSelection(dropdown, val);
+          setDropdownOpen(dropdown, false);
+          onSelect(val);
+        });
+      });
+    }
+
+    function renderSpecFacets() {
+      if (!specsPanel) return;
+      if (!selectedCategory) {
+        specsPanel.innerHTML = '';
+        specsPanel.classList.add('hidden');
+        specsPanel.classList.remove('flex');
+        selectedSpecs.clear();
+        return;
+      }
+
+      const facetMap = new Map<string, SpecFacet>();
+      for (const card of cards) {
+        const cardCat = card.getAttribute('data-category') || '';
+        if (cardCat.toLowerCase() !== selectedCategory.toLowerCase()) continue;
+        const specs = cardSpecsMap.get(card) ?? [];
+        for (const row of specs) {
+          const key = (row.labelEn || row.labelRu).trim().toLowerCase();
+          if (!key || key === 'author' || key === 'автор') continue;
+          let facet = facetMap.get(key);
+          if (!facet) {
+            facet = {
+              key,
+              labelRu: row.labelRu,
+              labelEn: row.labelEn,
+              values: new Map(),
+            };
+            facetMap.set(key, facet);
+          }
+          const valKey = (row.valueEn || row.valueRu).trim().toLowerCase();
+          if (valKey && !facet.values.has(valKey)) {
+            facet.values.set(valKey, { ru: row.valueRu, en: row.valueEn });
+          }
+        }
+      }
+
+      // Drop selected specs that no longer exist in this category
+      for (const k of [...selectedSpecs.keys()]) {
+        if (!facetMap.has(k)) selectedSpecs.delete(k);
+      }
+
+      if (facetMap.size === 0) {
+        specsPanel.innerHTML = '';
+        specsPanel.classList.add('hidden');
+        specsPanel.classList.remove('flex');
+        return;
+      }
+
+      const htmlParts: string[] = [];
+      for (const facet of facetMap.values()) {
+        const currentVal = selectedSpecs.get(facet.key) || '';
+        const currentLabel = currentVal ? facet.values.get(currentVal) : null;
+        const displayRu = currentLabel
+          ? `${facet.labelRu}: ${currentLabel.ru}`
+          : `${facet.labelRu}: Все`;
+        const displayEn = currentLabel
+          ? `${facet.labelEn}: ${currentLabel.en}`
+          : `${facet.labelEn}: All`;
+
+        const optionsHtml: string[] = [
+          `<button type="button" role="option" aria-selected="${currentVal === ''}" data-dropdown-option="" data-label-ru="${escapeHtml(`${facet.labelRu}: Все`)}" data-label-en="${escapeHtml(`${facet.labelEn}: All`)}" class="la-dropdown-option">
+            <span><span data-i18n="ru">Все</span><span data-i18n="en">All</span></span>
+            ${CHECK_SVG.replace('class="shrink-0"', `class="${currentVal === '' ? '' : 'hidden '}shrink-0"`)}
+          </button>`,
+        ];
+
+        for (const [valKey, valLabel] of facet.values.entries()) {
+          const isSel = currentVal === valKey;
+          optionsHtml.push(
+            `<button type="button" role="option" aria-selected="${isSel}" data-dropdown-option="${escapeHtml(valKey)}" data-label-ru="${escapeHtml(`${facet.labelRu}: ${valLabel.ru}`)}" data-label-en="${escapeHtml(`${facet.labelEn}: ${valLabel.en}`)}" class="la-dropdown-option">
+              <span><span data-i18n="ru">${escapeHtml(valLabel.ru)}</span><span data-i18n="en">${escapeHtml(valLabel.en)}</span></span>
+              ${CHECK_SVG.replace('class="shrink-0"', `class="${isSel ? '' : 'hidden '}shrink-0"`)}
+            </button>`,
+          );
+        }
+
+        htmlParts.push(`
+          <div class="relative shrink-0" data-filter-dropdown="spec:${escapeHtml(facet.key)}">
+            <button
+              type="button"
+              data-dropdown-trigger
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              class="flex h-9 items-center justify-between gap-2 rounded-lg border-2 border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--base-text-strong)] transition-colors hover:border-[var(--base-border-hover)] focus:border-[var(--base-link)] focus:outline-none focus:ring-2 focus:ring-[var(--base-link)]/20 cursor-pointer"
+            >
+              <span data-dropdown-label class="truncate">
+                <span data-i18n="ru">${escapeHtml(displayRu)}</span>
+                <span data-i18n="en">${escapeHtml(displayEn)}</span>
+              </span>
+              ${CHEVRON_SVG}
+            </button>
+            <div
+              data-dropdown-menu
+              data-open="false"
+              role="listbox"
+              class="la-dropdown-menu absolute left-0 top-[calc(100%+0.4rem)] z-40 min-w-full w-60 rounded-xl border-2 border-[var(--base-border)] bg-[var(--base-surface)] p-1.5 shadow-lg"
+            >
+              ${optionsHtml.join('')}
+            </div>
+          </div>
+        `);
+      }
+
+      specsPanel.innerHTML = htmlParts.join('');
+      specsPanel.classList.remove('hidden');
+      specsPanel.classList.add('flex');
+
+      for (const facet of facetMap.values()) {
+        const dd = specsPanel.querySelector<HTMLElement>(`[data-filter-dropdown="spec:${CSS.escape(facet.key)}"]`);
+        bindDropdown(dd, (val) => {
+          if (val) {
+            selectedSpecs.set(facet.key, val);
+          } else {
+            selectedSpecs.delete(facet.key);
+          }
+          syncUrl();
+          applyFilter();
+        });
+      }
+    }
+
+    function syncUrl() {
+      const params = new URLSearchParams();
+      const q = (searchInput?.value || '').trim();
+      if (q) params.set('q', q);
+      if (selectedCategory) params.set('category', selectedCategory.toLowerCase());
+      if (selectedAuthor) params.set('author', selectedAuthor);
+      if (selectedTags.size > 0) params.set('tag', [...selectedTags].join(','));
+      for (const [k, v] of selectedSpecs.entries()) {
+        if (v) params.set(`spec.${k}`, v);
+      }
+      const query = params.toString();
+      const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+      window.history.replaceState(null, '', nextUrl);
+    }
+
+    function readInitialUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      if (q && searchInput) searchInput.value = q;
+
+      const catParam = params.get('category');
+      if (catParam && categoryDropdown) {
+        const match = Array.from(categoryDropdown.querySelectorAll<HTMLButtonElement>('[data-dropdown-option]'))
+          .map((el) => el.getAttribute('data-dropdown-option') || '')
+          .find((val) => val && val.toLowerCase() === catParam.toLowerCase());
+        if (match) {
+          selectedCategory = match;
+          updateDropdownSelection(categoryDropdown, match);
+        }
+      }
+
+      const authorParam = params.get('author');
+      if (authorParam && authorDropdown) {
+        const match = Array.from(authorDropdown.querySelectorAll<HTMLButtonElement>('[data-dropdown-option]'))
+          .map((el) => el.getAttribute('data-dropdown-option') || '')
+          .find((val) => val && val.toLowerCase() === authorParam.toLowerCase());
+        if (match) {
+          selectedAuthor = match;
+          updateDropdownSelection(authorDropdown, match);
+        }
+      }
+
+      const tagParam = params.get('tag');
+      if (tagParam) {
+        tagParam.split(',').filter(Boolean).forEach((t) => {
+          const btn = tagButtons.find((b) => b.getAttribute('data-tag-btn') === t);
+          if (btn) {
+            selectedTags.add(t);
+            btn.setAttribute('data-active', 'true');
+            btn.setAttribute('aria-pressed', 'true');
+          }
+        });
+      }
+
+      for (const [k, v] of params.entries()) {
+        if (k.startsWith('spec.') && v) {
+          selectedSpecs.set(k.slice(5).toLowerCase(), v.toLowerCase());
+        }
+      }
     }
 
     function syncLocalizedInputs() {
@@ -253,16 +568,37 @@ const { collection, tags, categories = [] } = Astro.props;
       for (const card of cards) {
         const slug = card.getAttribute('data-slug') || '';
         const cardCat = card.getAttribute('data-category') || '';
+        const cardAuthor = card.getAttribute('data-author') || '';
+        const cardAuthors = cardAuthor.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
         const cardTags = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
         const cardText = (card.getAttribute(`data-search-${lang}`) || '').toLowerCase();
+        const cardSpecs = cardSpecsMap.get(card) ?? [];
 
         const matchesQuery =
           !q || (indexItems.length > 0 ? matchingSlugs.has(slug) : cardText.includes(q));
-        const matchesCat = !selectedCategory || cardCat === selectedCategory;
+        const matchesCat =
+          !selectedCategory || cardCat.toLowerCase() === selectedCategory.toLowerCase();
+        const matchesAuthor =
+          !selectedAuthor || cardAuthors.includes(selectedAuthor.toLowerCase());
         const matchesTags =
           selectedTags.size === 0 || [...selectedTags].every((t) => cardTags.includes(t));
 
-        const show = matchesQuery && matchesCat && matchesTags;
+        let matchesSpecs = true;
+        if (selectedSpecs.size > 0) {
+          for (const [specKey, specVal] of selectedSpecs.entries()) {
+            const hasMatch = cardSpecs.some(
+              (row) =>
+                (row.labelEn || row.labelRu).trim().toLowerCase() === specKey &&
+                (row.valueEn || row.valueRu).trim().toLowerCase() === specVal,
+            );
+            if (!hasMatch) {
+              matchesSpecs = false;
+              break;
+            }
+          }
+        }
+
+        const show = matchesQuery && matchesCat && matchesAuthor && matchesTags && matchesSpecs;
         card.classList.toggle('hidden', !show);
         if (show) visible++;
       }
@@ -270,34 +606,51 @@ const { collection, tags, categories = [] } = Astro.props;
       if (countEl) countEl.textContent = String(visible);
       if (emptyState) emptyState.classList.toggle('hidden', visible > 0 || cards.length === 0);
       if (clearBtn) {
-        const hasFilters = Boolean(q || selectedCategory || selectedTags.size > 0);
+        const hasFilters = Boolean(
+          q || selectedCategory || selectedAuthor || selectedTags.size > 0 || selectedSpecs.size > 0,
+        );
         clearBtn.classList.toggle('hidden', !hasFilters);
       }
     }
 
-    searchInput?.addEventListener('input', applyFilter);
+    const base = (document.documentElement.getAttribute('data-base') || '/').replace(/\/+$/, '');
+    fetch(`${base}/search-index.json`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: SearchItem[]) => {
+        indexItems = data.filter((item) => item.collection === collection);
+        applyFilter();
+      })
+      .catch(() => {});
 
-    dropdownTrigger?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = dropdownMenu?.getAttribute('data-open') === 'true';
-      setDropdownOpen(!isOpen);
+    searchInput?.addEventListener('input', () => {
+      syncUrl();
+      applyFilter();
     });
 
-    dropdownOptions.forEach((opt) => {
-      opt.addEventListener('click', () => {
-        selectCategory(opt.getAttribute('data-dropdown-option') || '');
-      });
+    bindDropdown(categoryDropdown, (val) => {
+      selectedCategory = val;
+      selectedSpecs.clear();
+      renderSpecFacets();
+      syncUrl();
+      applyFilter();
+    });
+
+    bindDropdown(authorDropdown, (val) => {
+      selectedAuthor = val;
+      syncUrl();
+      applyFilter();
     });
 
     document.addEventListener('click', (e) => {
-      if (dropdown && !dropdown.contains(e.target as Node)) {
-        setDropdownOpen(false);
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('[data-filter-dropdown]')) {
+        closeAllDropdowns();
       }
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        setDropdownOpen(false);
+        closeAllDropdowns();
       }
     });
 
@@ -313,6 +666,7 @@ const { collection, tags, categories = [] } = Astro.props;
           btn.setAttribute('data-active', 'true');
           btn.setAttribute('aria-pressed', 'true');
         }
+        syncUrl();
         applyFilter();
       });
     });
@@ -324,7 +678,14 @@ const { collection, tags, categories = [] } = Astro.props;
         btn.setAttribute('data-active', 'false');
         btn.setAttribute('aria-pressed', 'false');
       });
-      selectCategory('');
+      selectedCategory = '';
+      selectedAuthor = '';
+      selectedSpecs.clear();
+      updateDropdownSelection(categoryDropdown, '');
+      updateDropdownSelection(authorDropdown, '');
+      renderSpecFacets();
+      syncUrl();
+      applyFilter();
     });
 
     window.addEventListener('la:lang-change', () => {
@@ -332,6 +693,8 @@ const { collection, tags, categories = [] } = Astro.props;
       applyFilter();
     });
 
+    readInitialUrl();
+    renderSpecFacets();
     syncLocalizedInputs();
     applyFilter();
   }

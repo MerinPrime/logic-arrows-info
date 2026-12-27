@@ -55,11 +55,15 @@ const isCurrent = (href: string) => {
 
 // Ordered sidebar matching original Retype tree
 const techOrder = ['trigger-cell', 'ring-cell', 'advanced-ring-cell'];
-const orderedTech = [...techEntries].sort((a, b) => {
-  const ia = techOrder.indexOf(a.slug);
-  const ib = techOrder.indexOf(b.slug);
-  return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-});
+const orderedTech = techEntries
+  .filter((t) => !t.slug.startsWith('levels/'))
+  .sort((a, b) => {
+    const ia = techOrder.indexOf(a.slug);
+    const ib = techOrder.indexOf(b.slug);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+const steamHardLevels = techEntries.filter((t) => t.slug.startsWith('levels/steam/hard/'));
+const steamTutorialLevels = techEntries.filter((t) => t.slug.startsWith('levels/steam/tutorial/'));
 
 // Dynamically group entries by category folder / metadata
 function groupEntriesByCategory<
@@ -331,16 +335,24 @@ const projectCategoryGroups = groupEntriesByCategory(
             <!-- Карты -> ОЗУ -->
             <details open data-nav-group data-group-id="maps" data-expanded="true" data-group-label="карты maps" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                <span class="flex items-center gap-2.5">
+                <a
+                  href={withBase('/maps/')}
+                  class:list={[
+                    'flex min-w-0 flex-1 items-center gap-2.5 transition-colors hover:text-[var(--base-link)]',
+                    isCurrent('/maps/') ? 'font-medium text-[var(--base-link)]' : '',
+                  ]}
+                >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
                     <path d="M2 4.75C2 3.784 2.784 3 3.75 3h4.971c.58 0 1.12.286 1.447.765l1.404 2.063c.046.069.124.11.207.11h8.471c.966 0 1.75.783 1.75 1.75V19.25A1.75 1.75 0 0 1 20.25 21H3.75A1.75 1.75 0 0 1 2 19.25Z" />
                   </svg>
                   <span data-i18n="ru">Карты</span>
                   <span data-i18n="en">Maps</span>
+                </a>
+                <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                  <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                    <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                  </svg>
                 </span>
-                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                </svg>
               </summary>
               <div data-group-body class="sidebar-group-body">
                 <div class="sidebar-group-inner">
@@ -355,13 +367,18 @@ const projectCategoryGroups = groupEntriesByCategory(
                         class="group/sub"
                       >
                         <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                          <span>
+                          <a
+                            href={withBase(`/maps/?category=${group.key}`)}
+                            class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]"
+                          >
                             <span data-i18n="ru">{group.labelRu}</span>
                             <span data-i18n="en">{group.labelEn}</span>
+                          </a>
+                          <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                            <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                              <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                            </svg>
                           </span>
-                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                          </svg>
                         </summary>
                         <div data-group-body class="sidebar-group-body">
                           <div class="sidebar-group-inner">
@@ -372,15 +389,12 @@ const projectCategoryGroups = groupEntriesByCategory(
                                   data-nav-item
                                   data-label={`${m.displayTitleRu} ${m.displayTitleEn} ${m.data.tags.join(' ')}`.toLowerCase()}
                                   class:list={[
-                                    'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                    'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
                                     isCurrent(`/maps/${m.slug}/`)
                                       ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
                                       : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
                                   ]}
                                 >
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
-                                    <path d="M5 2.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z" />
-                                  </svg>
                                   <span data-i18n="ru">{m.displayTitleRu}</span>
                                   <span data-i18n="en">{m.displayTitleEn}</span>
                                 </a>
@@ -390,20 +404,6 @@ const projectCategoryGroups = groupEntriesByCategory(
                         </div>
                       </details>
                     ))}
-                    <a
-                      href={withBase('/maps/')}
-                      data-nav-item
-                      data-label="каталог карт озу ram maps"
-                      class:list={[
-                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
-                        isCurrent('/maps/')
-                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
-                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
-                      ]}
-                    >
-                      <span data-i18n="ru">Все карты</span>
-                      <span data-i18n="en">All maps</span>
-                    </a>
                   </div>
                 </div>
               </div>
@@ -412,16 +412,24 @@ const projectCategoryGroups = groupEntriesByCategory(
             <!-- Моды -->
             <details open data-nav-group data-group-id="mods" data-expanded="true" data-group-label="моды mods" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                <span class="flex items-center gap-2.5">
+                <a
+                  href={withBase('/mods/')}
+                  class:list={[
+                    'flex min-w-0 flex-1 items-center gap-2.5 transition-colors hover:text-[var(--base-link)]',
+                    isCurrent('/mods/') ? 'font-medium text-[var(--base-link)]' : '',
+                  ]}
+                >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
                     <path d="M12.876.64V.639l8.25 4.763c.541.313.875.89.875 1.515v9.525a1.75 1.75 0 0 1-.875 1.516l-8.25 4.762a1.748 1.748 0 0 1-1.75 0l-8.25-4.763a1.75 1.75 0 0 1-.875-1.515V6.917c0-.625.334-1.202.875-1.515L11.126.64a1.748 1.748 0 0 1 1.75 0Zm-1 1.732L4.25 6.774 12 11.248l7.75-4.474-7.626-4.402a.25.25 0 0 0-.25 0ZM3.5 8.073v8.369c0 .089.048.172.125.216l7.625 4.402v-8.513L3.5 8.073Zm9.25 12.987 7.625-4.402a.248.248 0 0 0 .125-.216V8.073l-7.75 4.474v8.513Z" />
                   </svg>
                   <span data-i18n="ru">{ui.nav.mods.ru}</span>
                   <span data-i18n="en">{ui.nav.mods.en}</span>
+                </a>
+                <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                  <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                    <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                  </svg>
                 </span>
-                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                </svg>
               </summary>
               <div data-group-body class="sidebar-group-body">
                 <div class="sidebar-group-inner">
@@ -433,34 +441,17 @@ const projectCategoryGroups = groupEntriesByCategory(
                           data-nav-item
                           data-label={`${m.displayTitleRu} ${m.displayTitleEn} ${m.data.tags.join(' ')}`.toLowerCase()}
                           class:list={[
-                            'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                            'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
                             isCurrent(`/mods/${m.slug}/`)
                               ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
                               : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
                           ]}
                         >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
-                            <path d="M5 2.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z" />
-                          </svg>
                           <span data-i18n="ru">{m.displayTitleRu}</span>
                           <span data-i18n="en">{m.displayTitleEn}</span>
                         </a>
                       ))}
                     </div>
-                    <a
-                      href={withBase('/mods/')}
-                      data-nav-item
-                      data-label="все моды каталог mods all mods"
-                      class:list={[
-                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
-                        isCurrent('/mods/')
-                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
-                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
-                      ]}
-                    >
-                      <span data-i18n="ru">Все моды</span>
-                      <span data-i18n="en">All mods</span>
-                    </a>
                   </div>
                 </div>
               </div>
@@ -469,16 +460,24 @@ const projectCategoryGroups = groupEntriesByCategory(
             <!-- Проекты -->
             <details open data-nav-group data-group-id="projects" data-expanded="true" data-group-label="проекты projects emulators tools" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                <span class="flex items-center gap-2.5">
+                <a
+                  href={withBase('/projects/')}
+                  class:list={[
+                    'flex min-w-0 flex-1 items-center gap-2.5 transition-colors hover:text-[var(--base-link)]',
+                    isCurrent('/projects/') ? 'font-medium text-[var(--base-link)]' : '',
+                  ]}
+                >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
                     <path d="M9.53 16.03a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 0-1.06l3.5-3.5a.75.75 0 1 1 1.06 1.06L6.56 12l2.97 2.97a.75.75 0 0 1 0 1.06Zm4.94 0a.75.75 0 0 1 0-1.06L17.44 12l-2.97-2.97a.75.75 0 1 1 1.06-1.06l3.5 3.5a.75.75 0 0 1 0 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0Z" />
                   </svg>
                   <span data-i18n="ru">{ui.nav.projects.ru}</span>
                   <span data-i18n="en">{ui.nav.projects.en}</span>
+                </a>
+                <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                  <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                    <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                  </svg>
                 </span>
-                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                </svg>
               </summary>
               <div data-group-body class="sidebar-group-body">
                 <div class="sidebar-group-inner">
@@ -493,13 +492,18 @@ const projectCategoryGroups = groupEntriesByCategory(
                         class="group/sub"
                       >
                         <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                          <span>
+                          <a
+                            href={withBase(`/projects/?category=${group.key}`)}
+                            class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]"
+                          >
                             <span data-i18n="ru">{group.labelRu}</span>
                             <span data-i18n="en">{group.labelEn}</span>
+                          </a>
+                          <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                            <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                              <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                            </svg>
                           </span>
-                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                          </svg>
                         </summary>
                         <div data-group-body class="sidebar-group-body">
                           <div class="sidebar-group-inner">
@@ -510,15 +514,12 @@ const projectCategoryGroups = groupEntriesByCategory(
                                   data-nav-item
                                   data-label={`${p.displayTitleRu} ${p.displayTitleEn} ${p.data.tags.join(' ')}`.toLowerCase()}
                                   class:list={[
-                                    'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                    'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
                                     isCurrent(`/projects/${p.slug}/`)
                                       ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
                                       : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
                                   ]}
                                 >
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
-                                    <path d="M5 2.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z" />
-                                  </svg>
                                   <span data-i18n="ru">{p.displayTitleRu}</span>
                                   <span data-i18n="en">{p.displayTitleEn}</span>
                                 </a>
@@ -528,20 +529,6 @@ const projectCategoryGroups = groupEntriesByCategory(
                         </div>
                       </details>
                     ))}
-                    <a
-                      href={withBase('/projects/')}
-                      data-nav-item
-                      data-label="все проекты каталог projects emulators tools all projects"
-                      class:list={[
-                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
-                        isCurrent('/projects/')
-                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
-                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
-                      ]}
-                    >
-                      <span data-i18n="ru">Все проекты</span>
-                      <span data-i18n="en">All projects</span>
-                    </a>
                   </div>
                 </div>
               </div>
@@ -550,29 +537,42 @@ const projectCategoryGroups = groupEntriesByCategory(
             <!-- Технологии китайцев -> ОЗУ -->
             <details open data-nav-group data-group-id="tech" data-expanded="true" data-group-label="технологии китайцев ram evolution tech" class="group pt-1">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-2 text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                <span class="flex items-center gap-2.5">
+                <a
+                  href={withBase('/tech/')}
+                  class:list={[
+                    'flex min-w-0 flex-1 items-center gap-2.5 transition-colors hover:text-[var(--base-link)]',
+                    isCurrent('/tech/') ? 'font-medium text-[var(--base-link)]' : '',
+                  ]}
+                >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 opacity-75" aria-hidden="true">
                     <path d="M13.974 8.114a3.573 3.573 0 1 0-3.947 0c-.302.21-.57.467-.79.762H3.708a.75.75 0 1 0 0 1.5h4.885a2.93 2.93 0 0 0-.026.188l-.814 7.267-.499 4.142a.75.75 0 1 0 1.49.18l.42-3.486h5.67l.42 3.485a.75.75 0 0 0 1.49-.18l-.5-4.142-.813-7.266a3.502 3.502 0 0 0-.026-.188h4.885a.75.75 0 1 0 0-1.5h-5.527a3.466 3.466 0 0 0-.79-.762Zm.099-2.979a2.073 2.073 0 1 1-4.146 0 2.073 2.073 0 0 1 4.146 0Z" />
                   </svg>
                   <span data-i18n="ru">Технологии китайцев</span>
                   <span data-i18n="en">RAM Evolution</span>
+                </a>
+                <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                  <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                    <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                  </svg>
                 </span>
-                <svg data-group-chevron width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                  <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                </svg>
               </summary>
               <div data-group-body class="sidebar-group-body">
                 <div class="sidebar-group-inner">
                   <div class="mt-0.5 space-y-0.5 pl-4">
                     <details open data-nav-group data-group-id="tech:ram" data-expanded="true" data-group-label="озу ram" class="group/sub">
                       <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                        <span>
+                        <a
+                          href={withBase('/tech/?category=ram')}
+                          class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]"
+                        >
                           <span data-i18n="ru">ОЗУ</span>
                           <span data-i18n="en">RAM</span>
+                        </a>
+                        <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                          </svg>
                         </span>
-                        <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                          <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                        </svg>
                       </summary>
                       <div data-group-body class="sidebar-group-body">
                         <div class="sidebar-group-inner">
@@ -601,20 +601,111 @@ const projectCategoryGroups = groupEntriesByCategory(
                         </div>
                       </div>
                     </details>
-                    <a
-                      href={withBase('/tech/')}
-                      data-nav-item
-                      data-label="технологии гайды tech guides"
-                      class:list={[
-                        'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
-                        isCurrent('/tech/')
-                          ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
-                          : 'text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
-                      ]}
-                    >
-                      <span data-i18n="ru">Все технологии</span>
-                      <span data-i18n="en">All tech guides</span>
-                    </a>
+
+                    <!-- Прохождение уровней -> Web / Steam -->
+                    <details open data-nav-group data-group-id="tech:levels" data-expanded="true" data-group-label="прохождение уровней level walkthroughs levels" class="group/sub">
+                      <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                        <a
+                          href={withBase('/tech/?tag=levels')}
+                          class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]"
+                        >
+                          <span data-i18n="ru">Прохождение уровней</span>
+                          <span data-i18n="en">Level Walkthroughs</span>
+                        </a>
+                        <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                          </svg>
+                        </span>
+                      </summary>
+                      <div data-group-body class="sidebar-group-body">
+                        <div class="sidebar-group-inner">
+                          <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2">
+                            <details open data-nav-group data-group-id="tech:levels:steam" data-expanded="true" data-group-label="steam стим" class="group/sub2">
+                              <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                                <a href={withBase('/tech/?category=steam')} class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]">Steam</a>
+                                <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                                  <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                                    <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                                  </svg>
+                                </span>
+                              </summary>
+                              <div data-group-body class="sidebar-group-body">
+                                <div class="sidebar-group-inner">
+                                  <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2">
+                                    <details open data-nav-group data-group-id="tech:levels:steam:hard" data-expanded="true" data-group-label="hard сложные" class="group/sub3">
+                                      <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                                        <a href={withBase('/tech/?category=hard')} class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]">Hard</a>
+                                        <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                                          </svg>
+                                        </span>
+                                      </summary>
+                                      <div data-group-body class="sidebar-group-body">
+                                        <div class="sidebar-group-inner">
+                                          <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
+                                            {steamHardLevels.map((t) => (
+                                              <a
+                                                href={withBase(`/tech/${t.slug}/`)}
+                                                data-nav-item
+                                                data-label={`${t.displayTitleRu} ${t.displayTitleEn} ${t.data.tags.join(' ')} steam hard`.toLowerCase()}
+                                                class:list={[
+                                                  'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                                  isCurrent(`/tech/${t.slug}/`)
+                                                    ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                                                    : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                                                ]}
+                                              >
+                                                <span data-i18n="ru">{t.displayTitleRu}</span>
+                                                <span data-i18n="en">{t.displayTitleEn}</span>
+                                              </a>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </details>
+
+                                    <details open data-nav-group data-group-id="tech:levels:steam:tutorial" data-expanded="true" data-group-label="tutorial обучение" class="group/sub3">
+                                      <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                                        <a href={withBase('/tech/?category=tutorial')} class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]">Tutorial</a>
+                                        <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
+                                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
+                                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                                          </svg>
+                                        </span>
+                                      </summary>
+                                      <div data-group-body class="sidebar-group-body">
+                                        <div class="sidebar-group-inner">
+                                          <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
+                                            {steamTutorialLevels.map((t) => (
+                                              <a
+                                                href={withBase(`/tech/${t.slug}/`)}
+                                                data-nav-item
+                                                data-label={`${t.displayTitleRu} ${t.displayTitleEn} ${t.data.tags.join(' ')} steam tutorial`.toLowerCase()}
+                                                class:list={[
+                                                  'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                                  isCurrent(`/tech/${t.slug}/`)
+                                                    ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                                                    : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                                                ]}
+                                              >
+                                                <span data-i18n="ru">{t.displayTitleRu}</span>
+                                                <span data-i18n="en">{t.displayTitleEn}</span>
+                                              </a>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </details>
+                                  </div>
+                                </div>
+                              </div>
+                            </details>
+                          </div>
+                        </div>
+                      </div>
+                    </details>
                   </div>
                 </div>
               </div>
@@ -701,10 +792,10 @@ const projectCategoryGroups = groupEntriesByCategory(
             <div class="ml-3 space-y-2 border-l-2 border-[var(--base-border)] pl-3">
               {mapCategoryGroups.map((group) => (
                 <div class="space-y-0.5">
-                  <div class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)]">
+                  <a href={withBase(`/maps/?category=${group.key}`)} class="block px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)] hover:text-[var(--base-link)]">
                     <span data-i18n="ru">{group.labelRu}</span>
                     <span data-i18n="en">{group.labelEn}</span>
-                  </div>
+                  </a>
                   {group.entries.map((m) => (
                     <a href={withBase(`/maps/${m.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
                       <span data-i18n="ru">{m.displayTitleRu}</span>
@@ -736,10 +827,10 @@ const projectCategoryGroups = groupEntriesByCategory(
               <div class="ml-3 space-y-2 border-l-2 border-[var(--base-border)] pl-3">
                 {projectCategoryGroups.map((group) => (
                   <div class="space-y-0.5">
-                    <div class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)]">
+                    <a href={withBase(`/projects/?category=${group.key}`)} class="block px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)] hover:text-[var(--base-link)]">
                       <span data-i18n="ru">{group.labelRu}</span>
                       <span data-i18n="en">{group.labelEn}</span>
-                    </div>
+                    </a>
                     {group.entries.map((p) => (
                       <a href={withBase(`/projects/${p.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
                         <span data-i18n="ru">{p.displayTitleRu}</span>
@@ -754,13 +845,45 @@ const projectCategoryGroups = groupEntriesByCategory(
               <span data-i18n="ru">Технологии китайцев</span>
               <span data-i18n="en">RAM Evolution</span>
             </a>
-            <div class="ml-3 space-y-0.5 border-l-2 border-[var(--base-border)] pl-3">
-              {orderedTech.map((t) => (
-                <a href={withBase(`/tech/${t.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
-                  <span data-i18n="ru">{t.displayTitleRu}</span>
-                  <span data-i18n="en">{t.displayTitleEn}</span>
+            <div class="ml-3 space-y-2 border-l-2 border-[var(--base-border)] pl-3">
+              <div class="space-y-0.5">
+                <a href={withBase('/tech/?category=ram')} class="block px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)] hover:text-[var(--base-link)]">
+                  <span data-i18n="ru">ОЗУ</span>
+                  <span data-i18n="en">RAM</span>
                 </a>
-              ))}
+                {orderedTech.map((t) => (
+                  <a href={withBase(`/tech/${t.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
+                    <span data-i18n="ru">{t.displayTitleRu}</span>
+                    <span data-i18n="en">{t.displayTitleEn}</span>
+                  </a>
+                ))}
+              </div>
+              {steamHardLevels.length > 0 && (
+                <div class="space-y-0.5">
+                  <a href={withBase('/tech/?category=hard')} class="block px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)] hover:text-[var(--base-link)]">
+                    Hard
+                  </a>
+                  {steamHardLevels.map((t) => (
+                    <a href={withBase(`/tech/${t.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
+                      <span data-i18n="ru">{t.displayTitleRu}</span>
+                      <span data-i18n="en">{t.displayTitleEn}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+              {steamTutorialLevels.length > 0 && (
+                <div class="space-y-0.5">
+                  <a href={withBase('/tech/?category=tutorial')} class="block px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)] hover:text-[var(--base-link)]">
+                    Tutorial
+                  </a>
+                  {steamTutorialLevels.map((t) => (
+                    <a href={withBase(`/tech/${t.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
+                      <span data-i18n="ru">{t.displayTitleRu}</span>
+                      <span data-i18n="en">{t.displayTitleEn}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
             <a href={GAME_URL} target="_blank" rel="noopener noreferrer" class="mt-3 block rounded-lg border-2 border-[var(--base-border)] px-2.5 py-2 text-[var(--base-link)]">
               logic-arrows.io ↗
@@ -851,6 +974,7 @@ const projectCategoryGroups = groupEntriesByCategory(
         title: string;
         summary: string;
         text: string;
+        spoiler?: boolean;
       }
 
       const root = document.documentElement;
@@ -1015,6 +1139,9 @@ const projectCategoryGroups = groupEntriesByCategory(
       for (const group of navGroups) {
         const summary = group.querySelector<HTMLElement>(':scope > summary');
         summary?.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement | null)?.closest('a')) {
+            return;
+          }
           e.preventDefault();
           setGroupExpanded(group, group.getAttribute('data-expanded') !== 'true', false, true);
         });
@@ -1096,14 +1223,22 @@ const projectCategoryGroups = groupEntriesByCategory(
           if (hits.length === 0) {
             results.innerHTML = `<div class="px-4 py-3 text-sm text-[var(--base-text-muted)]">${lang === 'en' ? 'No results found.' : 'К сожалению, ничего не найдено.'}</div>`;
           } else {
+            const spoilerBadge = lang === 'en' ? 'Spoiler' : 'Спойлер';
             results.innerHTML = hits
-              .map(
-                (hit) =>
-                  `<a href="${base}/${hit.collection}/${hit.slug}/" class="block border-b-2 border-[var(--base-border)] last:border-b-0 px-4 py-2.5 hover:bg-[var(--base-item-bg-hover)]">
-                    <div class="text-sm font-medium text-[var(--base-text-strong)]">${hit.title}</div>
-                    <div class="mt-0.5 line-clamp-1 text-xs text-[var(--base-text-muted)]">${hit.summary || hit.collection}</div>
-                  </a>`,
-              )
+              .map((hit) => {
+                if (hit.spoiler) {
+                  return `<a href="${base}/${hit.collection}/${hit.slug}/" class="block border-b-2 border-[var(--base-border)] last:border-b-0 px-4 py-2.5 hover:bg-[var(--base-item-bg-hover)]">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="la-search-spoiler-title text-sm font-medium text-[var(--base-text-strong)]">${hit.title}</span>
+                      <span class="la-badge la-badge-amber shrink-0 !text-[10px] !py-0 !px-1.5">${spoilerBadge}</span>
+                    </div>
+                  </a>`;
+                }
+                return `<a href="${base}/${hit.collection}/${hit.slug}/" class="block border-b-2 border-[var(--base-border)] last:border-b-0 px-4 py-2.5 hover:bg-[var(--base-item-bg-hover)]">
+                  <div class="text-sm font-medium text-[var(--base-text-strong)]">${hit.title}</div>
+                  <div class="mt-0.5 line-clamp-1 text-xs text-[var(--base-text-muted)]">${hit.summary || hit.collection}</div>
+                </a>`;
+              })
               .join('');
           }
           results.classList.remove('hidden');

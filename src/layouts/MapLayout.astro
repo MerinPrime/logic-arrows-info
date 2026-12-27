@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import BlueprintList from '../components/BlueprintList.astro';
 import TranslationNotice from '../components/TranslationNotice.astro';
 import CtaBanner from '../components/CtaBanner.astro';
+import { ui, getTagLabel } from '../i18n/ui';
 import { assetUrl, withBase } from '../lib/urls';
 import { type EntityEntry } from '../lib/content';
 
@@ -42,7 +43,7 @@ const nav = prevNextMap[slug] ?? {};
 
     <TranslationNotice hasRu={hasRu} hasEn={hasEn} />
 
-    {data.specs && data.specs.length > 0 && (
+    {((data.specs && data.specs.length > 0) || data.tags.length > 0) && (
       <table class="table-fixed">
         <thead>
           <tr>
@@ -57,7 +58,7 @@ const nav = prevNextMap[slug] ?? {};
           </tr>
         </thead>
         <tbody>
-          {data.specs.map((row) => (
+          {data.specs?.map((row) => (
             <tr>
               <td>
                 <span data-i18n="ru">{row.labelRu}</span>
@@ -69,8 +70,44 @@ const nav = prevNextMap[slug] ?? {};
               </td>
             </tr>
           ))}
+          {data.tags.length > 0 && (
+            <tr>
+              <td>
+                <span data-i18n="ru">{ui.common.tags.ru}</span>
+                <span data-i18n="en">{ui.common.tags.en}</span>
+              </td>
+              <td>
+                <div class="flex flex-wrap gap-1.5">
+                  {data.tags.map((tag) => {
+                    const label = getTagLabel(tag);
+                    return (
+                      <span class="la-tag">
+                        <span data-i18n="ru">{label.ru}</span>
+                        <span data-i18n="en">{label.en}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
+    )}
+
+    {data.links && data.links.length > 0 && (
+      <div class="my-6 flex flex-col gap-3 sm:flex-row">
+        {data.links.map((link) => (
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="la-card la-card-hover flex flex-1 items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[var(--base-text-strong)] hover:text-[var(--base-link)] !no-underline"
+          >
+            <span>{link.label}</span>
+          </a>
+        ))}
+      </div>
     )}
 
     <BlueprintList
@@ -79,6 +116,12 @@ const nav = prevNextMap[slug] ?? {};
       blueprints={data.blueprints}
       fileSizes={fileSizes}
     />
+
+    {ru && <div data-i18n="ru"><ru.Content /></div>}
+    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
+    {en && <div data-i18n="en"><en.Content /></div>}
+    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
+    <div class="empty:hidden"><IndexContent /></div>
 
     <!-- Side-by-side preview grid mirroring original Retype 2-column cell/full view -->
     {data.blueprints.some((b) => b.preview) ? (
@@ -113,12 +156,6 @@ const nav = prevNextMap[slug] ?? {};
         </a>
       </figure>
     )}
-
-    {ru && <div data-i18n="ru"><ru.Content /></div>}
-    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
-    {en && <div data-i18n="en"><en.Content /></div>}
-    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
-    <div class="empty:hidden"><IndexContent /></div>
 
     <CtaBanner template="map" />
   </article>

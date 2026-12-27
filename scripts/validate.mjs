@@ -49,6 +49,12 @@ const schemas = {
     updated: dateString.optional(),
     repo: z.string().url().optional(),
     download: z.string().url().optional(),
+    downloadLabel: z
+      .object({
+        ru: z.string().min(1),
+        en: z.string().min(1),
+      })
+      .optional(),
     guide: z
       .union([
         z.string().url(),
@@ -71,6 +77,12 @@ const schemas = {
     updated: dateString.optional(),
     repo: z.string().url().optional(),
     download: z.string().url().optional(),
+    downloadLabel: z
+      .object({
+        ru: z.string().min(1),
+        en: z.string().min(1),
+      })
+      .optional(),
     website: z.string().url().optional(),
     category: z.string().min(1),
     status: z.enum(['active', 'broken', 'archived']),
@@ -85,6 +97,7 @@ const schemas = {
     category: z.string().optional(),
     tags: z.array(z.string().min(1)).default([]),
     preview: z.string().optional(),
+    spoiler: z.boolean().optional(),
     relatedMaps: z.array(z.string().min(1)).optional(),
     blueprints: z.array(blueprintSchema).optional(),
   }),

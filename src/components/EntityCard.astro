@@ -16,6 +16,8 @@ interface Props {
   status?: 'active' | 'broken' | 'archived';
   tags: string[];
   previewUrl?: string;
+  spoiler?: boolean;
+  specs?: { labelRu: string; labelEn: string; valueRu: string; valueEn: string }[];
 }
 
 const {
@@ -32,6 +34,8 @@ const {
   status,
   tags,
   previewUrl,
+  spoiler = false,
+  specs = [],
 } = Astro.props;
 
 const categoryLabel = category ? getCategoryLabel(collection, category) : null;
@@ -50,20 +54,30 @@ const statusBadgeClass = status
   data-entity-card
   data-slug={slug}
   data-category={category}
+  data-author={author}
   data-status={status ?? ''}
   data-tags={tags.join(',')}
-  data-search-ru={`${titleRu} ${summaryRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).ru).join(' ')}`}
-  data-search-en={`${titleEn} ${summaryEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).en).join(' ')}`}
+  data-specs={specs.length > 0 ? JSON.stringify(specs) : ''}
+  data-search-ru={spoiler ? `${titleRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${tags.join(' ')} спойлер` : `${titleRu} ${summaryRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).ru).join(' ')}`}
+  data-search-en={spoiler ? `${titleEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${tags.join(' ')} spoiler` : `${titleEn} ${summaryEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).en).join(' ')}`}
   class="la-card la-card-hover group flex flex-col overflow-hidden"
 >
   {previewUrl && (
-    <div class="relative aspect-video w-full overflow-hidden border-b-2 border-[var(--border)] bg-[var(--surface-2)]">
+    <div class:list={['relative aspect-video w-full overflow-hidden border-b-2 border-[var(--border)] bg-[var(--surface-2)]', spoiler && 'la-spoiler !rounded-none']}>
       <img
         src={previewUrl}
-        alt={titleRu}
+        alt={spoiler ? 'Spoiler' : titleRu}
         loading="lazy"
-        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        class:list={['h-full w-full object-cover', !spoiler && 'transition-transform duration-300 group-hover:scale-[1.03]']}
       />
+      {spoiler && (
+        <div class="la-spoiler-overlay" aria-hidden="true">
+          <span class="la-spoiler-pill">
+            <span data-i18n="ru">{ui.common.spoilerBadge.ru}</span>
+            <span data-i18n="en">{ui.common.spoilerBadge.en}</span>
+          </span>
+        </div>
+      )}
     </div>
   )}
   <div class="flex flex-1 flex-col gap-2.5 p-4">
@@ -72,6 +86,12 @@ const statusBadgeClass = status
         <span class="la-badge la-badge-accent">
           <span data-i18n="ru">{categoryLabel.ru}</span>
           <span data-i18n="en">{categoryLabel.en}</span>
+        </span>
+      )}
+      {spoiler && (
+        <span class="la-badge la-badge-amber">
+          <span data-i18n="ru">{ui.common.spoilerBadge.ru}</span>
+          <span data-i18n="en">{ui.common.spoilerBadge.en}</span>
         </span>
       )}
       {status && (
@@ -87,11 +107,18 @@ const statusBadgeClass = status
         <span data-i18n="ru">{titleRu}</span>
         <span data-i18n="en">{titleEn}</span>
       </h2>
-      {(summaryRu || summaryEn) && (
-        <p class="line-clamp-2 text-xs text-[var(--text-muted)]">
-          <span data-i18n="ru">{summaryRu}</span>
-          <span data-i18n="en">{summaryEn}</span>
+      {spoiler ? (
+        <p class="line-clamp-2 text-xs italic text-[var(--text-muted)]">
+          <span data-i18n="ru">{ui.common.spoilerHiddenSummary.ru}</span>
+          <span data-i18n="en">{ui.common.spoilerHiddenSummary.en}</span>
         </p>
+      ) : (
+        (summaryRu || summaryEn) && (
+          <p class="line-clamp-2 text-xs text-[var(--text-muted)]">
+            <span data-i18n="ru">{summaryRu}</span>
+            <span data-i18n="en">{summaryEn}</span>
+          </p>
+        )
       )}
     </div>
 

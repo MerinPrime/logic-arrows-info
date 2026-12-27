@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import BlueprintList from '../components/BlueprintList.astro';
 import TranslationNotice from '../components/TranslationNotice.astro';
 import CtaBanner from '../components/CtaBanner.astro';
+import { ui } from '../i18n/ui';
 import { assetUrl } from '../lib/urls';
 import { type EntityEntry } from '../lib/content';
 
@@ -12,6 +13,7 @@ interface Props {
 
 const { entry } = Astro.props;
 const { collection, slug, data, ru, en, hasRu, hasEn, IndexContent, fileSizes } = entry;
+const isSpoiler = Boolean(data.spoiler);
 
 const ctaTemplate = collection === 'changelog' ? 'bug' : 'tech';
 
@@ -41,17 +43,24 @@ const nav = pagination[slug] ?? {};
 <BaseLayout
   titleRu={entry.displayTitleRu}
   titleEn={entry.displayTitleEn}
-  description={entry.displaySummaryEn || entry.displaySummaryRu}
-  image={data.preview ? assetUrl(collection, slug, data.preview) : undefined}
+  description={isSpoiler ? ui.common.spoilerHiddenSummary.en : (entry.displaySummaryEn || entry.displaySummaryRu)}
+  image={!isSpoiler && data.preview ? assetUrl(collection, slug, data.preview) : undefined}
   activeNav={collection}
   prev={nav.prev}
   next={nav.next}
 >
-  <article class="retype-markdown">
+  <article class="retype-markdown" data-spoiler={isSpoiler ? 'true' : undefined}>
     <h1>
       <span data-i18n="ru">{entry.displayTitleRu}</span>
       <span data-i18n="en">{entry.displayTitleEn}</span>
     </h1>
+
+    {isSpoiler && (
+      <div class="my-4 rounded-xl border-2 border-[var(--badge-amber-border,var(--base-border))] bg-[var(--badge-amber-bg,var(--base-bg-subtle))] px-4 py-3 text-sm text-[var(--badge-amber-text,var(--base-text-strong))]">
+        <span data-i18n="ru">{ui.common.spoilerWarning.ru}</span>
+        <span data-i18n="en">{ui.common.spoilerWarning.en}</span>
+      </div>
+    )}
 
     <TranslationNotice hasRu={hasRu} hasEn={hasEn} />
 
@@ -103,4 +112,35 @@ const nav = pagination[slug] ?? {};
     requestAnimationFrame(() => scrollToVisibleAnchor(window.location.hash, false));
   }
   window.addEventListener('hashchange', () => scrollToVisibleAnchor(window.location.hash, true));
+
+  // Discord-style spoiler wrapper for images inside spoiler articles
+  function initSpoilerImages() {
+    const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ru';
+    const pillLabel = lang === 'en' ? 'SPOILER' : 'СПОЙЛЕР';
+
+    document.querySelectorAll<HTMLElement>('article[data-spoiler="true"] img').forEach((img) => {
+      if (img.closest('.la-spoiler')) return;
+      const wrapper = document.createElement('button');
+      wrapper.type = 'button';
+      wrapper.className = 'la-spoiler my-4 border-2 border-[var(--base-border)] bg-[var(--base-surface)] p-0 text-left';
+      wrapper.setAttribute('data-revealed', 'false');
+      wrapper.setAttribute('aria-label', pillLabel);
+
+      const overlay = document.createElement('span');
+      overlay.className = 'la-spoiler-overlay';
+      overlay.innerHTML = `<span class="la-spoiler-pill"><span data-i18n="ru">СПОЙЛЕР</span><span data-i18n="en">SPOILER</span></span>`;
+
+      img.parentNode?.insertBefore(wrapper, img);
+      img.classList.add('m-0', 'rounded-none', 'border-0');
+      wrapper.appendChild(img);
+      wrapper.appendChild(overlay);
+
+      wrapper.addEventListener('click', () => {
+        const revealed = wrapper.getAttribute('data-revealed') === 'true';
+        wrapper.setAttribute('data-revealed', String(!revealed));
+      });
+    });
+  }
+
+  initSpoilerImages();
 </script>

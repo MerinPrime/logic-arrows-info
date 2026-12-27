@@ -96,6 +96,7 @@ for (const col of COLLECTIONS) {
             : null;
       if (!chosen) continue;
 
+      const isSpoiler = Boolean(meta.spoiler);
       if (chosen.endsWith('.json')) {
         const json = JSON.parse(fs.readFileSync(chosen, 'utf8'));
         const flatStrings = [];
@@ -110,13 +111,14 @@ for (const col of COLLECTIONS) {
           slug,
           lang,
           title: json.title || meta.title || slug,
-          summary: json.summary || '',
-          text: stripMarkdown(flatStrings.join(' ')).slice(0, 4000),
+          summary: isSpoiler ? '' : (json.summary || ''),
+          text: isSpoiler ? '' : stripMarkdown(flatStrings.join(' ')).slice(0, 4000),
           author: formatAuthor(meta.author),
           date: meta.date || '',
           category: meta.category || fallbackCategory,
           status: meta.status || '',
           tags: Array.isArray(meta.tags) ? meta.tags : [],
+          spoiler: isSpoiler,
         });
         continue;
       }
@@ -127,13 +129,14 @@ for (const col of COLLECTIONS) {
         slug,
         lang,
         title: langMeta.title || meta.title || slug,
-        summary: langMeta.summary || '',
-        text: stripMarkdown(content).slice(0, 4000),
+        summary: isSpoiler ? '' : (langMeta.summary || ''),
+        text: isSpoiler ? '' : stripMarkdown(content).slice(0, 4000),
         author: formatAuthor(meta.author),
         date: meta.date || '',
         category: meta.category || fallbackCategory,
         status: meta.status || '',
         tags: Array.isArray(meta.tags) ? meta.tags : [],
+        spoiler: isSpoiler,
       });
     }
   }
