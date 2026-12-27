@@ -1,6 +1,6 @@
 ---
 import { withBase } from '../lib/urls';
-import { ui, getCategoryLabel, getTagLabel } from '../i18n/ui';
+import { ui, getCategoryLabel, getCategorySingularLabel, getTagLabel } from '../i18n/ui';
 
 interface Props {
   collection?: 'maps' | 'mods' | 'projects' | 'tech' | 'changelog';
@@ -39,6 +39,7 @@ const {
 } = Astro.props;
 
 const categoryLabel = category ? getCategoryLabel(collection, category) : null;
+const categoryBadgeLabel = category ? getCategorySingularLabel(collection, category) : null;
 
 const statusBadgeClass = status
   ? {
@@ -58,8 +59,8 @@ const statusBadgeClass = status
   data-status={status ?? ''}
   data-tags={tags.join(',')}
   data-specs={specs.length > 0 ? JSON.stringify(specs) : ''}
-  data-search-ru={spoiler ? `${titleRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${tags.join(' ')} спойлер` : `${titleRu} ${summaryRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).ru).join(' ')}`}
-  data-search-en={spoiler ? `${titleEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${tags.join(' ')} spoiler` : `${titleEn} ${summaryEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).en).join(' ')}`}
+  data-search-ru={spoiler ? `${titleRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${categoryBadgeLabel?.ru ?? ''} ${tags.join(' ')} спойлер` : `${titleRu} ${summaryRu} ${author} ${category} ${categoryLabel?.ru ?? ''} ${categoryBadgeLabel?.ru ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).ru).join(' ')}`}
+  data-search-en={spoiler ? `${titleEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${categoryBadgeLabel?.en ?? ''} ${tags.join(' ')} spoiler` : `${titleEn} ${summaryEn} ${author} ${category} ${categoryLabel?.en ?? ''} ${categoryBadgeLabel?.en ?? ''} ${tags.join(' ')} ${tags.map((t) => getTagLabel(t).en).join(' ')}`}
   class="la-card la-card-hover group flex flex-col overflow-hidden"
 >
   {previewUrl && (
@@ -82,10 +83,10 @@ const statusBadgeClass = status
   )}
   <div class="flex flex-1 flex-col gap-2.5 p-4">
     <div class="flex flex-wrap items-center gap-1.5">
-      {categoryLabel && (
+      {categoryBadgeLabel && (
         <span class="la-badge la-badge-accent">
-          <span data-i18n="ru">{categoryLabel.ru}</span>
-          <span data-i18n="en">{categoryLabel.en}</span>
+          <span data-i18n="ru">{categoryBadgeLabel.ru}</span>
+          <span data-i18n="en">{categoryBadgeLabel.en}</span>
         </span>
       )}
       {spoiler && (

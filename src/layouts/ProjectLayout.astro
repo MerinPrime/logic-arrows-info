@@ -2,7 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import TranslationNotice from '../components/TranslationNotice.astro';
 import CtaBanner from '../components/CtaBanner.astro';
-import { ui, getTagLabel } from '../i18n/ui';
+import { ui, getCategorySingularLabel, getTagLabel } from '../i18n/ui';
 import { assetUrl } from '../lib/urls';
 import { formatAuthors } from '../lib/schemas';
 import type { EntityEntry } from '../lib/content';
@@ -16,11 +16,9 @@ const { data, slug, ru, en, hasRu, hasEn, IndexContent } = entry;
 const authors = formatAuthors(data.author);
 const authorLabel = Array.isArray(data.author) && data.author.length > 1 ? ui.common.authors : ui.common.author;
 
-const categoryDict = (ui.projectCategories as Record<string, { ru: string; en: string }>)[
-  data.category.toLowerCase()
-];
-const categoryRu = categoryDict?.ru ?? data.category;
-const categoryEn = categoryDict?.en ?? data.category;
+const categoryLabel = getCategorySingularLabel('projects', data.category);
+const categoryRu = categoryLabel.ru;
+const categoryEn = categoryLabel.en;
 
 const statusClass = {
   active: 'la-badge-success',

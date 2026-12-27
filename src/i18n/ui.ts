@@ -245,6 +245,29 @@ export function getCategoryLabel(
 	return dict?.[key] ?? { ru: category, en: category };
 }
 
+const singularCategoryOverrides: Record<string, Record<string, LocalizedPair>> = {
+	maps: {
+		cpu: { ru: "Процессор", en: "CPU" },
+		display: { ru: "Дисплей", en: "Display" },
+		game: { ru: "Игра", en: "Game" },
+	},
+	projects: {
+		emulator: { ru: "Эмулятор", en: "Emulator" },
+		viewer: { ru: "Вьювер", en: "Viewer" },
+		tool: { ru: "Утилита", en: "Tool" },
+		bot: { ru: "Бот", en: "Bot" },
+	},
+};
+
+export function getCategorySingularLabel(
+	collection: string | undefined,
+	category: string,
+): LocalizedPair {
+	const key = category.toLowerCase();
+	const override = collection ? singularCategoryOverrides[collection]?.[key] : undefined;
+	return override ?? getCategoryLabel(collection, category);
+}
+
 export function getTagLabel(tag: string): LocalizedPair {
 	const key = tag.toLowerCase();
 	const known = (ui.tagLabels as Record<string, LocalizedPair>)[key];
