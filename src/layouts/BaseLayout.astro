@@ -880,54 +880,6 @@ const projectCategoryGroups = groupEntriesByCategory(
       <div class="flex min-w-0 flex-1 flex-col">
         <main class="mx-auto w-full max-w-[820px] flex-1 px-6 py-10 md:px-12 lg:py-12">
           <slot />
-
-          {(prev || next) && (
-            <nav class="mt-14 grid gap-3 sm:grid-cols-2" aria-label="Pagination">
-              {prev && (
-                <a
-                  href={withBase(prev.href)}
-                  class="la-card la-card-hover flex items-center px-5 py-4 font-medium text-[var(--base-link)]"
-                >
-                  <svg class="mr-3 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19 11H7.41l5.29-5.29a.996.996 0 10-1.41-1.41l-7 7a1 1 0 000 1.42l7 7a1.024 1.024 0 001.42-.01.996.996 0 000-1.41L7.41 13H19c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                  </svg>
-                  <span>
-                    <span class="block text-xs font-normal text-[var(--base-text-muted)]">
-                      <span data-i18n="ru">Назад</span>
-                      <span data-i18n="en">Previous</span>
-                    </span>
-                    <span class="mt-0.5 block text-sm">
-                      <span data-i18n="ru">{prev.labelRu}</span>
-                      <span data-i18n="en">{prev.labelEn}</span>
-                    </span>
-                  </span>
-                </a>
-              )}
-              {next && (
-                <a
-                  href={withBase(next.href)}
-                  class:list={[
-                    'la-card la-card-hover flex items-center justify-end px-5 py-4 text-right font-medium text-[var(--base-link)]',
-                    !prev && 'sm:col-start-2',
-                  ]}
-                >
-                  <span>
-                    <span class="block text-xs font-normal text-[var(--base-text-muted)]">
-                      <span data-i18n="ru">Далее</span>
-                      <span data-i18n="en">Next</span>
-                    </span>
-                    <span class="mt-0.5 block text-sm">
-                      <span data-i18n="ru">{next.labelRu}</span>
-                      <span data-i18n="en">{next.labelEn}</span>
-                    </span>
-                  </span>
-                  <svg class="ml-3 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19.92 12.38a1 1 0 00-.22-1.09l-7-7a.996.996 0 10-1.41 1.41l5.3 5.3H5c-.55 0-1 .45-1 1s.45 1 1 1h11.59l-5.29 5.29a.996.996 0 000 1.41c.19.2.44.3.7.3s.51-.1.71-.29l7-7c.09-.09.16-.21.21-.33z" />
-                  </svg>
-                </a>
-              )}
-            </nav>
-          )}
         </main>
 
         <footer class="mt-auto border-t-2 border-[var(--base-border)] px-6 py-6 text-xs text-[var(--base-text-muted)] md:px-12">

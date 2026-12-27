@@ -54,6 +54,8 @@ export const ui = {
 		optimization: { ru: "Оптимизация", en: "Optimization" },
 		qol: { ru: "QoL", en: "QoL" },
 		python: { ru: "Python", en: "Python" },
+		typescript: { ru: "TypeScript", en: "TypeScript" },
+		emulator: { ru: "Эмулятор", en: "Emulator" },
 		library: { ru: "Библиотека", en: "Library" },
 		schematic: { ru: "Схемы", en: "Schematic" },
 		ram: { ru: "ОЗУ", en: "RAM" },
