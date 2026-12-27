@@ -1,5 +1,5 @@
 ---
-title: "Arrows.py"
+title: "arrows.py"
 summary: "Python-библиотека без внешних зависимостей для работы с сохранениями схем Logic Arrows."
 ---
 

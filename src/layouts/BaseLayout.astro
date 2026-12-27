@@ -559,48 +559,36 @@ const projectCategoryGroups = groupEntriesByCategory(
               <div data-group-body class="sidebar-group-body">
                 <div class="sidebar-group-inner">
                   <div class="mt-0.5 space-y-0.5 pl-4">
-                    <details open data-nav-group data-group-id="tech:ram" data-expanded="true" data-group-label="озу ram" class="group/sub">
-                      <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
-                        <a
-                          href={withBase('/tech/?category=ram')}
-                          class="min-w-0 flex-1 transition-colors hover:text-[var(--base-link)]"
-                        >
-                          <span data-i18n="ru">ОЗУ</span>
-                          <span data-i18n="en">RAM</span>
-                        </a>
-                        <span class="ml-1 inline-flex shrink-0 items-center justify-center rounded-md p-1 hover:bg-[var(--base-border)]/40">
-                          <svg data-group-chevron width="12" height="12" viewBox="0 0 16 16" fill="currentColor" class="opacity-60" aria-hidden="true">
-                            <path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
-                          </svg>
-                        </span>
-                      </summary>
-                      <div data-group-body class="sidebar-group-body">
-                        <div class="sidebar-group-inner">
-                          <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
-                            {orderedTech.map((t) => (
-                              <a
-                                href={withBase(`/tech/${t.slug}/`)}
-                                data-nav-item
-                                data-label={`${t.displayTitleRu} ${t.displayTitleEn} ${t.data.tags.join(' ')}`.toLowerCase()}
-                                class:list={[
-                                  'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
-                                  isCurrent(`/tech/${t.slug}/`)
-                                    ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
-                                    : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
-                                ]}
-                              >
-                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0 opacity-65" aria-hidden="true">
-                                  <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
-                                  <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z" />
-                                </svg>
-                                <span data-i18n="ru">{t.displayTitleRu}</span>
-                                <span data-i18n="en">{t.displayTitleEn}</span>
-                              </a>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </details>
+                    <div class="ml-2 mt-0.5 space-y-0.5 border-l-2 border-[var(--base-border)] pl-2.5">
+                      <a
+                        href={withBase('/tech/ram/')}
+                        data-nav-item
+                        data-label="озу ram память эволюция"
+                        class:list={[
+                          'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                          isCurrent('/tech/ram/')
+                            ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                            : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                        ]}
+                      >
+                        <span data-i18n="ru">ОЗУ</span>
+                        <span data-i18n="en">RAM</span>
+                      </a>
+                      <a
+                        href={withBase('/tech/streaming/')}
+                        data-nav-item
+                        data-label="потоковая обработка поточность поток сумматор stream processing"
+                        class:list={[
+                          'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                          isCurrent('/tech/streaming/')
+                            ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
+                            : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
+                        ]}
+                      >
+                        <span data-i18n="ru">Потоковая обработка</span>
+                        <span data-i18n="en">Stream Processing</span>
+                      </a>
+                    </div>
 
                     <!-- Прохождение уровней -> Web / Steam -->
                     <details open data-nav-group data-group-id="tech:levels" data-expanded="true" data-group-label="прохождение уровней level walkthroughs levels" class="group/sub">
@@ -846,18 +834,14 @@ const projectCategoryGroups = groupEntriesByCategory(
               <span data-i18n="en">RAM Evolution</span>
             </a>
             <div class="ml-3 space-y-2 border-l-2 border-[var(--base-border)] pl-3">
-              <div class="space-y-0.5">
-                <a href={withBase('/tech/?category=ram')} class="block px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)] hover:text-[var(--base-link)]">
-                  <span data-i18n="ru">ОЗУ</span>
-                  <span data-i18n="en">RAM</span>
-                </a>
-                {orderedTech.map((t) => (
-                  <a href={withBase(`/tech/${t.slug}/`)} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-muted)] hover:bg-[var(--base-item-bg-hover)]">
-                    <span data-i18n="ru">{t.displayTitleRu}</span>
-                    <span data-i18n="en">{t.displayTitleEn}</span>
-                  </a>
-                ))}
-              </div>
+              <a href={withBase('/tech/ram/')} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                <span data-i18n="ru">ОЗУ</span>
+                <span data-i18n="en">RAM</span>
+              </a>
+              <a href={withBase('/tech/streaming/')} class="block rounded-lg px-2 py-1 text-[13px] text-[var(--base-text-strong)] hover:bg-[var(--base-item-bg-hover)]">
+                <span data-i18n="ru">Потоковая обработка</span>
+                <span data-i18n="en">Stream Processing</span>
+              </a>
               {steamHardLevels.length > 0 && (
                 <div class="space-y-0.5">
                   <a href={withBase('/tech/?category=hard')} class="block px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--base-text-muted)] hover:text-[var(--base-link)]">

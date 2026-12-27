@@ -1,5 +1,5 @@
 ---
-title: "Arrows.py"
+title: "arrows.py"
 summary: "Zero-dependency Python library for working with Logic Arrows schematic saves."
 ---
 

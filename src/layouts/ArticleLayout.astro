@@ -25,16 +25,8 @@ const pagination: Record<
     prev: { href: '/', labelRu: 'Информация', labelEn: 'Information' },
     next: { href: '/maps/ram/1kb-gulg/', labelRu: '1 КБ | От Gulg', labelEn: '1 KB | By Gulg' },
   },
-  'trigger-cell': {
+  ram: {
     prev: { href: '/maps/ram/1kb-gulg/', labelRu: '1 КБ | От Gulg', labelEn: '1 KB | By Gulg' },
-    next: { href: '/tech/ring-cell/', labelRu: 'Кольцевая ячейка', labelEn: 'Ring Cell' },
-  },
-  'ring-cell': {
-    prev: { href: '/tech/trigger-cell/', labelRu: 'Постоянная ячейка', labelEn: 'Trigger Cell' },
-    next: { href: '/tech/advanced-ring-cell/', labelRu: 'Улучшенная кольцевая ячейка', labelEn: 'Advanced Ring Cell' },
-  },
-  'advanced-ring-cell': {
-    prev: { href: '/tech/ring-cell/', labelRu: 'Кольцевая ячейка', labelEn: 'Ring Cell' },
   },
 };
 const nav = pagination[slug] ?? {};
