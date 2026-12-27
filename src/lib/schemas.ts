@@ -91,6 +91,12 @@ export const projectSchema = z.object({
 		})
 		.optional(),
 	website: z.string().url().optional(),
+	websiteLabel: z
+		.object({
+			ru: z.string().min(1),
+			en: z.string().min(1),
+		})
+		.optional(),
 	category: z.string().min(1),
 	status: z.enum(["active", "broken", "archived"]),
 	tags: z.array(z.string().min(1)).default([]),
