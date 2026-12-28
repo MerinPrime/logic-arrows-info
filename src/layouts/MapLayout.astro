@@ -152,6 +152,22 @@ const nav = prevNextMap[slug] ?? {};
             })}
         </div>
       </div>
+    ) : data.images && data.images.length > 0 ? (
+      <div class="my-6 grid gap-4 sm:grid-cols-3">
+        {data.images.map((img) => {
+          const imgUrl = assetUrl('maps', slug, img);
+          return (
+            <a href={imgUrl} target="_blank" rel="noopener noreferrer" class="block">
+              <img
+                src={imgUrl}
+                alt={entry.displayTitleRu}
+                loading="lazy"
+                class="w-full rounded-xl border-2 border-[var(--base-border)] shadow-[var(--shadow-sm)]"
+              />
+            </a>
+          );
+        })}
+      </div>
     ) : data.preview && (
       <figure class="my-6">
         <a href={assetUrl('maps', slug, data.preview)} target="_blank" rel="noopener noreferrer" class="inline-block">

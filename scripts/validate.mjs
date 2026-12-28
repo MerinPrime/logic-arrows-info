@@ -33,6 +33,7 @@ const schemas = {
     category: z.string().min(1),
     tags: z.array(z.string().min(1)).default([]),
     preview: z.string().optional(),
+    images: z.array(z.string().min(1)).optional(),
     blueprints: z.array(blueprintSchema).default([]),
     relatedTech: z.array(z.string().min(1)).optional(),
     specs: z

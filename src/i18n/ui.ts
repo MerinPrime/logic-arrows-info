@@ -26,7 +26,7 @@ export const ui = {
 		display: { ru: "Дисплеи", en: "Display" },
 		logic: { ru: "Логика", en: "Logic" },
 		game: { ru: "Игры", en: "Games" },
-		other: { ru: "Другое", en: "Other" },
+		other: { ru: "Прочее", en: "Other" },
 	},
 	modCategories: {
 		optimization: { ru: "Оптимизация", en: "Optimization" },
@@ -81,6 +81,7 @@ export const ui = {
 		tutorial: { ru: "Tutorial", en: "Tutorial" },
 		cpu: { ru: "Процессор", en: "CPU" },
 		computer: { ru: "Компьютер", en: "Computer" },
+		"neural-network": { ru: "Нейросеть", en: "Neural Network" },
 	},
 	common: {
 		search: {

@@ -411,14 +411,19 @@ const projectCategoryGroups = groupEntriesByCategory(
                                   data-nav-item
                                   data-label={`${m.displayTitleRu} ${m.displayTitleEn} ${m.data.tags.join(' ')}`.toLowerCase()}
                                   class:list={[
-                                    'block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                                    'flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
                                     isCurrent(`/maps/${m.slug}/`)
                                       ? 'bg-[var(--base-item-bg-active)] font-medium text-[var(--base-link)]'
                                       : 'text-[var(--base-text)] hover:bg-[var(--base-item-bg-hover)] hover:text-[var(--base-text-strong)]',
                                   ]}
                                 >
-                                  <span data-i18n="ru">{m.displayTitleRu}</span>
-                                  <span data-i18n="en">{m.displayTitleEn}</span>
+                                  <span class="truncate">
+                                    <span data-i18n="ru">{m.displayTitleRu}</span>
+                                    <span data-i18n="en">{m.displayTitleEn}</span>
+                                  </span>
+                                  <span class="shrink-0 text-[11px] font-normal text-[var(--base-text-muted)]">
+                                    {Array.isArray(m.data.author) ? m.data.author[0] : m.data.author}
+                                  </span>
                                 </a>
                               ))}
                             </div>
