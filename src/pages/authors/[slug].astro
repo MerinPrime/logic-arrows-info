@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntityCard from '../../components/EntityCard.astro';
+import { getAllAuthors, type AuthorProfile } from '../../lib/authors';
+import { formatAuthors } from '../../lib/schemas';
+import { assetUrl, withBase } from '../../lib/urls';
+
+export function getStaticPaths() {
+  return getAllAuthors().map((author) => ({
+    params: { slug: author.slug },
+    props: { author },
+  }));
+}
+
+interface Props {
+  author: AuthorProfile;
+}
+
+const { author } = Astro.props;
+---
+
+<BaseLayout titleRu={author.name} titleEn={author.name}>
+  <div class="space-y-8">
+    <div class="space-y-2">
+      <a
+        href={withBase('/authors/')}
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--base-text-muted)] hover:text-[var(--base-link)]"
+      >
+        <span>←</span>
+        <span data-i18n="ru">Все авторы</span>
+        <span data-i18n="en">All authors</span>
+      </a>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h1 class="text-3xl font-extrabold tracking-tight">{author.name}</h1>
+        <span class="la-badge font-mono">{author.total}</span>
+      </div>
+    </div>
+
+    {author.maps.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-[var(--base-text-strong)]">
+          <span data-i18n="ru">Карты</span>
+          <span data-i18n="en">Maps</span>
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {author.maps.map((entry) => (
+            <EntityCard
+              collection="maps"
+              href={`/maps/${entry.slug}/`}
+              slug={entry.slug}
+              titleRu={entry.displayTitleRu}
+              titleEn={entry.displayTitleEn}
+              summaryRu={entry.displaySummaryRu}
+              summaryEn={entry.displaySummaryEn}
+              author={formatAuthors(entry.data.author)}
+              date={entry.data.date}
+              category={entry.data.category}
+              tags={entry.data.tags}
+              specs={entry.data.specs}
+              previewUrl={entry.data.preview ? assetUrl('maps', entry.slug, entry.data.preview) : undefined}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {author.mods.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-[var(--base-text-strong)]">
+          <span data-i18n="ru">Моды</span>
+          <span data-i18n="en">Mods</span>
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {author.mods.map((entry) => (
+            <EntityCard
+              collection="mods"
+              href={`/mods/${entry.slug}/`}
+              slug={entry.slug}
+              titleRu={entry.displayTitleRu}
+              titleEn={entry.displayTitleEn}
+              summaryRu={entry.displaySummaryRu}
+              summaryEn={entry.displaySummaryEn}
+              author={formatAuthors(entry.data.author)}
+              date={entry.data.date}
+              status={entry.data.status}
+              tags={entry.data.tags}
+              previewUrl={entry.data.images?.[0] ? assetUrl('mods', entry.slug, entry.data.images[0]) : undefined}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {author.projects.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-[var(--base-text-strong)]">
+          <span data-i18n="ru">Проекты</span>
+          <span data-i18n="en">Projects</span>
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {author.projects.map((entry) => (
+            <EntityCard
+              collection="projects"
+              href={`/projects/${entry.slug}/`}
+              slug={entry.slug}
+              titleRu={entry.displayTitleRu}
+              titleEn={entry.displayTitleEn}
+              summaryRu={entry.displaySummaryRu}
+              summaryEn={entry.displaySummaryEn}
+              author={formatAuthors(entry.data.author)}
+              date={entry.data.date}
+              category={entry.data.category}
+              status={entry.data.status}
+              tags={entry.data.tags}
+              previewUrl={entry.data.images?.[0] ? assetUrl('projects', entry.slug, entry.data.images[0]) : undefined}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {author.tech.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-[var(--base-text-strong)]">
+          <span data-i18n="ru">Технологии</span>
+          <span data-i18n="en">Tech</span>
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {author.tech.map((entry) => (
+            <EntityCard
+              collection="tech"
+              href={`/tech/${entry.slug}/`}
+              slug={entry.slug}
+              titleRu={entry.displayTitleRu}
+              titleEn={entry.displayTitleEn}
+              summaryRu={entry.displaySummaryRu}
+              summaryEn={entry.displaySummaryEn}
+              author={formatAuthors(entry.data.author)}
+              date={entry.data.date}
+              category={entry.data.category}
+              tags={entry.data.tags}
+              spoiler={entry.data.spoiler}
+              previewUrl={entry.data.preview ? assetUrl('tech', entry.slug, entry.data.preview) : undefined}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

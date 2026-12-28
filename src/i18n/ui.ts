@@ -79,6 +79,8 @@ export const ui = {
 		steam: { ru: "Steam", en: "Steam" },
 		hard: { ru: "Hard", en: "Hard" },
 		tutorial: { ru: "Tutorial", en: "Tutorial" },
+		cpu: { ru: "Процессор", en: "CPU" },
+		computer: { ru: "Компьютер", en: "Computer" },
 	},
 	common: {
 		search: {

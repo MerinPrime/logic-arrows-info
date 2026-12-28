@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogControls from '../../components/CatalogControls.astro';
+import EntityCard from '../../components/EntityCard.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { ui } from '../../i18n/ui';
+import { getCollection } from '../../lib/content';
+import { formatAuthors } from '../../lib/schemas';
+import { assetUrl } from '../../lib/urls';
+
+const entries = getCollection('tech').filter((e) => e.slug.startsWith('levels/'));
+const tags = [...new Set(entries.flatMap((e) => e.data.tags))].sort();
+const categories = [...new Set(entries.map((e) => e.data.category).filter(Boolean) as string[])].sort();
+const authors = [...new Set(entries.flatMap((e) => (!e.data.author ? [] : Array.isArray(e.data.author) ? e.data.author : [e.data.author])))].sort();
+---
+
+<BaseLayout titleRu="Прохождение уровней" titleEn="Level Walkthroughs">
+  <div class="la-catalog-page space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="text-3xl font-extrabold tracking-tight">
+          <span data-i18n="ru">Прохождение уровней</span>
+          <span data-i18n="en">Level Walkthroughs</span>
+        </h1>
+        <p class="text-sm text-[var(--text-muted)]">
+          <span data-i18n="ru">Скриншоты и схемы прохождения уровней под спойлером.</span>
+          <span data-i18n="en">Spoiler-protected screenshots and solutions for levels.</span>
+        </p>
+      </div>
+      <span class="la-badge font-mono">
+        <span data-i18n="ru">{ui.common.resultsCount.ru}:</span>
+        <span data-i18n="en">{ui.common.resultsCount.en}:</span>
+        <span data-results-count>{entries.length}</span>
+      </span>
+    </div>
+
+    <CatalogControls collection="tech" tags={tags} categories={categories} authors={authors} />
+
+    {entries.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map((entry) => (
+          <EntityCard
+            collection="tech"
+            href={`/tech/${entry.slug}/`}
+            slug={entry.slug}
+            titleRu={entry.displayTitleRu}
+            titleEn={entry.displayTitleEn}
+            summaryRu={entry.displaySummaryRu}
+            summaryEn={entry.displaySummaryEn}
+            author={formatAuthors(entry.data.author)}
+            date={entry.data.date}
+            category={entry.data.category}
+            tags={entry.data.tags}
+            spoiler={entry.data.spoiler}
+            previewUrl={entry.data.preview ? assetUrl('tech', entry.slug, entry.data.preview) : undefined}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="la-card p-8 text-center text-sm text-[var(--text-muted)]">
+        <span data-i18n="ru">{ui.common.emptySection.ru}</span>
+        <span data-i18n="en">{ui.common.emptySection.en}</span>
+      </div>
+    )}
+
+    <div data-no-results class="hidden la-card p-8 text-center text-sm text-[var(--text-muted)]">
+      <span data-i18n="ru">{ui.common.noResults.ru}</span>
+      <span data-i18n="en">{ui.common.noResults.en}</span>
+    </div>
+
+    <CtaBanner template="tech" />
+  </div>
+</BaseLayout>

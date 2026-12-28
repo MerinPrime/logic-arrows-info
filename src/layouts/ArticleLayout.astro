@@ -3,6 +3,8 @@ import BaseLayout from './BaseLayout.astro';
 import BlueprintList from '../components/BlueprintList.astro';
 import TranslationNotice from '../components/TranslationNotice.astro';
 import CtaBanner from '../components/CtaBanner.astro';
+import Ru from '../components/Ru.astro';
+import En from '../components/En.astro';
 import { ui } from '../i18n/ui';
 import { assetUrl } from '../lib/urls';
 import { type EntityEntry } from '../lib/content';
@@ -60,7 +62,7 @@ const nav = pagination[slug] ?? {};
     {!ru && en && <div data-i18n="ru"><en.Content /></div>}
     {en && <div data-i18n="en"><en.Content /></div>}
     {!en && ru && <div data-i18n="en"><ru.Content /></div>}
-    <div class="empty:hidden"><IndexContent /></div>
+    <div class="empty:hidden"><IndexContent components={{ Ru, En }} /></div>
 
     {data.blueprints && data.blueprints.length > 0 && (
       <BlueprintList

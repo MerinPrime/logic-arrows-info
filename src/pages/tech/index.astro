@@ -8,7 +8,7 @@ import { getCollection } from '../../lib/content';
 import { formatAuthors } from '../../lib/schemas';
 import { assetUrl } from '../../lib/urls';
 
-const entries = getCollection('tech');
+const entries = getCollection('tech').filter((e) => !e.slug.startsWith('levels/'));
 const tags = [...new Set(entries.flatMap((e) => e.data.tags))].sort();
 const categories = [...new Set(entries.map((e) => e.data.category).filter(Boolean) as string[])].sort();
 const authors = [...new Set(entries.flatMap((e) => (!e.data.author ? [] : Array.isArray(e.data.author) ? e.data.author : [e.data.author])))].sort();

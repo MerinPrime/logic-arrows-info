@@ -17,6 +17,10 @@ export const blueprintSchema = z.object({
 
 export const mapSchema = z.object({
 	title: z.string().optional(),
+	titleRu: z.string().optional(),
+	titleEn: z.string().optional(),
+	summaryRu: z.string().optional(),
+	summaryEn: z.string().optional(),
 	author: authorField,
 	date: dateString,
 	updated: dateString.optional(),
@@ -29,7 +33,7 @@ export const mapSchema = z.object({
 		.array(
 			z.object({
 				label: z.string().min(1),
-				url: z.string().url(),
+				url: z.string().min(1),
 			}),
 		)
 		.optional(),
@@ -48,6 +52,10 @@ export const mapSchema = z.object({
 
 export const modSchema = z.object({
 	title: z.string().optional(),
+	titleRu: z.string().optional(),
+	titleEn: z.string().optional(),
+	summaryRu: z.string().optional(),
+	summaryEn: z.string().optional(),
 	author: authorField,
 	date: dateString,
 	updated: dateString.optional(),
@@ -79,6 +87,10 @@ export const modSchema = z.object({
 
 export const projectSchema = z.object({
 	title: z.string().optional(),
+	titleRu: z.string().optional(),
+	titleEn: z.string().optional(),
+	summaryRu: z.string().optional(),
+	summaryEn: z.string().optional(),
 	author: authorField,
 	date: dateString,
 	updated: dateString.optional(),
@@ -105,6 +117,10 @@ export const projectSchema = z.object({
 
 export const articleSchema = z.object({
 	title: z.string().optional(),
+	titleRu: z.string().optional(),
+	titleEn: z.string().optional(),
+	summaryRu: z.string().optional(),
+	summaryEn: z.string().optional(),
 	author: authorField.optional(),
 	date: dateString,
 	updated: dateString.optional(),

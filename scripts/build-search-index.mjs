@@ -75,13 +75,14 @@ for (const col of COLLECTIONS) {
     const indexPath = path.join(slugDir, 'index.mdx');
     if (!fs.existsSync(indexPath)) continue;
 
-    const { data: meta } = matter(fs.readFileSync(indexPath, 'utf8'));
+    const { data: meta, content: indexBody } = matter(fs.readFileSync(indexPath, 'utf8'));
     const fallbackCategory =
       (col === 'maps' || col === 'projects') &&
       !meta.category &&
       slug.includes('/')
         ? inferCategoryFromSlug(col, slug)
         : '';
+    const isSpoiler = Boolean(meta.spoiler);
 
     for (const lang of ['ru', 'en']) {
       const mdxPath = path.join(slugDir, `${lang}.mdx`);
@@ -94,9 +95,36 @@ for (const col of COLLECTIONS) {
           : fs.existsSync(jsonPath)
             ? jsonPath
             : null;
-      if (!chosen) continue;
 
-      const isSpoiler = Boolean(meta.spoiler);
+      if (!chosen) {
+        const tagName = lang === 'ru' ? 'Ru' : 'En';
+        const blockMatch = indexBody.match(
+          new RegExp(`<${tagName}\\b[^>]*>([\\s\\S]*?)</${tagName}>`),
+        );
+        const titleKey = lang === 'ru' ? 'titleRu' : 'titleEn';
+        const summaryKey = lang === 'ru' ? 'summaryRu' : 'summaryEn';
+        const fallbackTitleKey = lang === 'ru' ? 'titleEn' : 'titleRu';
+        const fallbackSummaryKey = lang === 'ru' ? 'summaryEn' : 'summaryRu';
+        if (!blockMatch && !meta[titleKey] && !meta[summaryKey] && !meta.title) {
+          continue;
+        }
+        records.push({
+          collection: col,
+          slug,
+          lang,
+          title: meta[titleKey] || meta.title || meta[fallbackTitleKey] || slug,
+          summary: isSpoiler ? '' : (meta[summaryKey] || meta[fallbackSummaryKey] || ''),
+          text: isSpoiler ? '' : stripMarkdown(blockMatch ? blockMatch[1] : indexBody).slice(0, 4000),
+          author: formatAuthor(meta.author),
+          date: meta.date || '',
+          category: meta.category || fallbackCategory,
+          status: meta.status || '',
+          tags: Array.isArray(meta.tags) ? meta.tags : [],
+          spoiler: isSpoiler,
+        });
+        continue;
+      }
+
       if (chosen.endsWith('.json')) {
         const json = JSON.parse(fs.readFileSync(chosen, 'utf8'));
         const flatStrings = [];

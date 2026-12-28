@@ -1,6 +1,50 @@
 ---
-title: "Stream Processing"
-date: "2026-12-27"
-category: "other"
-tags: ["evolution", "logic"]
+title: Stream Processing
+date: '2026-12-27'
+category: other
+tags:
+  - evolution
+  - logic
+titleRu: Потоковая обработка
+summaryRu: >-
+  Обработка данных бит за битом на одной компактной схеме вместо статичных
+  разрядных блоков и временных Т-триггеров.
+summaryEn: >-
+  Processing data bit by bit on a single compact circuit instead of wide static
+  blocks and temporary T-triggers.
 ---
+<Ru>
+
+**Потоковая обработка** — подход, при котором данные обрабатываются не целиком за один такт на широкой статичной схеме, а **по очереди, бит за битом**.
+
+Вместо того чтобы дублировать схему под каждый разряд числа и сохранять промежуточные биты во временные Т-триггеры, через **один компактный узел** последовательно пропускают весь поток данных.
+
+## Потоковый сумматор
+
+В классическом варианте для сложения двух N-битных чисел нужно построить N отдельных сумматоров. Чем больше разрядность — тем больше места занимает схема.
+
+В **потоковом сумматоре** используется один сумматор, через который биты обоих чисел проходят по очереди (начиная с младшего):
+
+- обрабатывает **любое количество данных** одной и той же схемой;
+- не требует хранения промежуточных битов во временных Т-триггерах;
+- **зачастую работает быстрее** статичного подхода.
+
+</Ru>
+
+<En>
+
+**Stream processing** is an approach where data is processed **sequentially, bit by bit**, instead of all at once on a wide static circuit.
+
+Rather than duplicating a circuit for every bit width and storing intermediate bits in temporary T-triggers, the entire data stream passes through **one compact unit**.
+
+## Streaming adder
+
+In a classic (static) design, adding two N-bit numbers requires N separate adders. As bit width grows, the circuit footprint grows with it.
+
+A **streaming adder** uses a single adder that receives the bits of both numbers one after another (starting from the least significant bit):
+
+- handles **any amount of data** with the exact same circuit;
+- does not require temporary T-triggers to hold intermediate bits;
+- is **often faster** in practice than the static approach.
+
+</En>

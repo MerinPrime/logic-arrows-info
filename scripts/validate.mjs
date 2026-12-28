@@ -22,6 +22,10 @@ const blueprintSchema = z.object({
 const schemas = {
   maps: z.object({
     title: z.string().optional(),
+    titleRu: z.string().optional(),
+    titleEn: z.string().optional(),
+    summaryRu: z.string().optional(),
+    summaryEn: z.string().optional(),
     author: authorField,
     date: dateString,
     updated: dateString.optional(),
@@ -44,6 +48,10 @@ const schemas = {
   }),
   mods: z.object({
     title: z.string().optional(),
+    titleRu: z.string().optional(),
+    titleEn: z.string().optional(),
+    summaryRu: z.string().optional(),
+    summaryEn: z.string().optional(),
     author: authorField,
     date: dateString,
     updated: dateString.optional(),
@@ -72,6 +80,10 @@ const schemas = {
   }),
   projects: z.object({
     title: z.string().optional(),
+    titleRu: z.string().optional(),
+    titleEn: z.string().optional(),
+    summaryRu: z.string().optional(),
+    summaryEn: z.string().optional(),
     author: authorField,
     date: dateString,
     updated: dateString.optional(),
@@ -97,6 +109,10 @@ const schemas = {
   }),
   tech: z.object({
     title: z.string().optional(),
+    titleRu: z.string().optional(),
+    titleEn: z.string().optional(),
+    summaryRu: z.string().optional(),
+    summaryEn: z.string().optional(),
     author: authorField.optional(),
     date: dateString,
     updated: dateString.optional(),
@@ -109,6 +125,10 @@ const schemas = {
   }),
   changelog: z.object({
     title: z.string().optional(),
+    titleRu: z.string().optional(),
+    titleEn: z.string().optional(),
+    summaryRu: z.string().optional(),
+    summaryEn: z.string().optional(),
     author: authorField.optional(),
     date: dateString,
     updated: dateString.optional(),
@@ -290,12 +310,15 @@ for (const col of COLLECTIONS) {
       }
     }
 
-    // 5. At least one translation file exists
+    // 5. At least one translation exists (inline <Ru>/<En> in index.mdx OR separate ru/en files)
+    const indexRaw = fs.readFileSync(indexPath, 'utf8');
+    const hasInlineRu = /<Ru[\s>]/.test(indexRaw);
+    const hasInlineEn = /<En[\s>]/.test(indexRaw);
     const langFiles = ['ru.md', 'ru.mdx', 'ru.json', 'en.md', 'en.mdx', 'en.json'].filter((f) =>
       fs.existsSync(path.join(slugDir, f)),
     );
-    if (langFiles.length === 0) {
-      addError(`${relLabel}: must contain at least one of ru/en (.md, .mdx, or .json)`);
+    if (langFiles.length === 0 && !hasInlineRu && !hasInlineEn) {
+      addError(`${relLabel}: must contain <Ru>/<En> in index.mdx or ru/en (.md, .mdx, .json) files`);
     } else {
       for (const lf of langFiles) {
         const raw = fs.readFileSync(path.join(slugDir, lf), 'utf8');
@@ -310,8 +333,8 @@ for (const col of COLLECTIONS) {
         const { content } = matter(raw);
         pendingLinkChecks.push({ relLabel: `${relLabel}/${lf}`, slugDir, col, body: content });
       }
-      const hasRu = langFiles.some((f) => f.startsWith('ru.'));
-      const hasEn = langFiles.some((f) => f.startsWith('en.'));
+      const hasRu = hasInlineRu || langFiles.some((f) => f.startsWith('ru.'));
+      const hasEn = hasInlineEn || langFiles.some((f) => f.startsWith('en.'));
       if (!hasRu || !hasEn) {
         warnings.push(`${relLabel}: missing ${hasRu ? 'en' : 'ru'} translation`);
       }

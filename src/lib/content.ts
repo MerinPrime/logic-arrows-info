@@ -149,7 +149,24 @@ export function getCollection<C extends CollectionName>(
 			langJsonModules[`/src/content/${collection}/${slug}/ru.json`];
 		const enJson =
 			langJsonModules[`/src/content/${collection}/${slug}/en.json`];
-		const fallbackTitle = (validated as { title?: string }).title ?? slug;
+		const metaWithLang = validated as {
+			title?: string;
+			titleRu?: string;
+			titleEn?: string;
+			summaryRu?: string;
+			summaryEn?: string;
+		};
+		const fallbackTitle = metaWithLang.title ?? slug;
+
+		const indexFilePath = path.resolve("./src/content", collection, slug, "index.mdx");
+		let indexRaw = "";
+		try {
+			if (fs.existsSync(indexFilePath)) {
+				indexRaw = fs.readFileSync(indexFilePath, "utf8");
+			}
+		} catch {}
+		const hasInlineRu = /<Ru[\s>]/.test(indexRaw) || Boolean(metaWithLang.titleRu || metaWithLang.summaryRu);
+		const hasInlineEn = /<En[\s>]/.test(indexRaw) || Boolean(metaWithLang.titleEn || metaWithLang.summaryEn);
 
 		entries.push({
 			collection,
@@ -158,29 +175,48 @@ export function getCollection<C extends CollectionName>(
 			IndexContent: mod.Content,
 			ru,
 			en,
-			hasRu: Boolean(ru || ruJson),
-			hasEn: Boolean(en || enJson),
+			hasRu: Boolean(ru || ruJson || hasInlineRu),
+			hasEn: Boolean(en || enJson || hasInlineEn),
 			displayTitleRu:
+				metaWithLang.titleRu ??
 				ru?.title ??
 				ruJson?.title ??
+				metaWithLang.title ??
 				en?.title ??
 				enJson?.title ??
 				fallbackTitle,
 			displayTitleEn:
+				metaWithLang.titleEn ??
 				en?.title ??
 				enJson?.title ??
+				metaWithLang.title ??
 				ru?.title ??
 				ruJson?.title ??
 				fallbackTitle,
 			displaySummaryRu:
-				ru?.summary ?? ruJson?.summary ?? en?.summary ?? enJson?.summary ?? "",
+				metaWithLang.summaryRu ??
+				ru?.summary ??
+				ruJson?.summary ??
+				metaWithLang.summaryEn ??
+				en?.summary ??
+				enJson?.summary ??
+				"",
 			displaySummaryEn:
-				en?.summary ?? enJson?.summary ?? ru?.summary ?? ruJson?.summary ?? "",
+				metaWithLang.summaryEn ??
+				en?.summary ??
+				enJson?.summary ??
+				metaWithLang.summaryRu ??
+				ru?.summary ??
+				ruJson?.summary ??
+				"",
 			fileSizes: getFileSizes(collection, slug),
 		});
 	}
 
 	return entries.sort((a, b) => {
+		const sa = (a.data as { spoiler?: boolean }).spoiler ? 1 : 0;
+		const sb = (b.data as { spoiler?: boolean }).spoiler ? 1 : 0;
+		if (sa !== sb) return sa - sb;
 		const da =
 			(a.data as { updated?: string; date?: string }).updated ??
 			(a.data as { date?: string }).date ??

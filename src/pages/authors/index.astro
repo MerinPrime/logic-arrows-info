@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllAuthors } from '../../lib/authors';
+import { withBase } from '../../lib/urls';
+
+const authors = getAllAuthors();
+---
+
+<BaseLayout titleRu="Авторы" titleEn="Authors" activeNav="home">
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="text-3xl font-extrabold tracking-tight">
+          <span data-i18n="ru">Авторы</span>
+          <span data-i18n="en">Authors</span>
+        </h1>
+        <p class="text-sm text-[var(--text-muted)]">
+          <span data-i18n="ru">Карты, моды, проекты и гайды, сгруппированные по авторам.</span>
+          <span data-i18n="en">Maps, mods, projects, and guides grouped by author.</span>
+        </p>
+      </div>
+      <span class="la-badge font-mono">{authors.length}</span>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {authors.map((a) => (
+        <a
+          href={withBase(`/authors/${a.slug}/`)}
+          class="la-card la-card-hover flex flex-col gap-2.5 p-4 !no-underline"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate text-[15px] font-semibold text-[var(--base-text-strong)]">
+              {a.name}
+            </span>
+            <span class="la-badge font-mono">{a.total}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            {a.maps.length > 0 && (
+              <span class="la-tag !py-0.5 !px-2">
+                <span data-i18n="ru">Карты: {a.maps.length}</span>
+                <span data-i18n="en">Maps: {a.maps.length}</span>
+              </span>
+            )}
+            {a.mods.length > 0 && (
+              <span class="la-tag !py-0.5 !px-2">
+                <span data-i18n="ru">Моды: {a.mods.length}</span>
+                <span data-i18n="en">Mods: {a.mods.length}</span>
+              </span>
+            )}
+            {a.projects.length > 0 && (
+              <span class="la-tag !py-0.5 !px-2">
+                <span data-i18n="ru">Проекты: {a.projects.length}</span>
+                <span data-i18n="en">Projects: {a.projects.length}</span>
+              </span>
+            )}
+            {a.tech.length > 0 && (
+              <span class="la-tag !py-0.5 !px-2">
+                <span data-i18n="ru">Технологии: {a.tech.length}</span>
+                <span data-i18n="en">Tech: {a.tech.length}</span>
+              </span>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
