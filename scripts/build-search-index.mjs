@@ -32,13 +32,6 @@ const CATEGORY_LABELS = {
     game: 'Game',
     other: 'Other',
   },
-  mods: {
-    optimization: 'Optimization',
-    qol: 'QoL',
-    ui: 'UI',
-    visual: 'Visual',
-    other: 'Other',
-  },
 };
 
 function inferCategoryFromSlug(collection, slug) {

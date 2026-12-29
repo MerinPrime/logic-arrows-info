@@ -149,6 +149,12 @@ if (data.repo) {
 
     <ActionButtons buttons={actionButtons} />
 
+    {ru && <div data-i18n="ru"><ru.Content /></div>}
+    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
+    {en && <div data-i18n="en"><en.Content /></div>}
+    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
+    <div class="empty:hidden"><IndexContent components={{ Ru, En }} /></div>
+
     {data.images && data.images.length > 0 && (
       <div class="my-6 grid gap-4 sm:grid-cols-2">
         {data.images.map((img) => (
@@ -158,12 +164,6 @@ if (data.repo) {
         ))}
       </div>
     )}
-
-    {ru && <div data-i18n="ru"><ru.Content /></div>}
-    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
-    {en && <div data-i18n="en"><en.Content /></div>}
-    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
-    <div class="empty:hidden"><IndexContent components={{ Ru, En }} /></div>
 
     <CtaBanner template="project" />
   </article>

@@ -35,13 +35,6 @@ const indexModules = import.meta.glob<MdxModule>("/src/content/**/index.mdx", {
 	eager: true,
 });
 
-const langModules = import.meta.glob<MdxModule>(
-	"/src/content/**/{ru,en}.{md,mdx}",
-	{
-		eager: true,
-	},
-);
-
 const langJsonModules = import.meta.glob<{
 	title?: string;
 	summary?: string;
@@ -57,13 +50,6 @@ const CATEGORY_LABELS: Record<string, Record<string, string>> = {
 		display: "Display",
 		logic: "Logic",
 		game: "Game",
-		other: "Other",
-	},
-	mods: {
-		optimization: "Optimization",
-		qol: "QoL",
-		ui: "UI",
-		visual: "Visual",
 		other: "Other",
 	},
 };
@@ -130,21 +116,8 @@ export function getCollection<C extends CollectionName>(
 			(typeof schemas)[C]
 		>;
 
-		const findLang = (lang: "ru" | "en"): LocalizedDoc | undefined => {
-			const mdxKey = `/src/content/${collection}/${slug}/${lang}.mdx`;
-			const mdKey = `/src/content/${collection}/${slug}/${lang}.md`;
-			const found = langModules[mdxKey] ?? langModules[mdKey];
-			if (!found) return undefined;
-			const fm = found.frontmatter ?? {};
-			return {
-				title: typeof fm.title === "string" ? fm.title : undefined,
-				summary: typeof fm.summary === "string" ? fm.summary : undefined,
-				Content: found.Content,
-			};
-		};
-
-		const ru = findLang("ru");
-		const en = findLang("en");
+		const ru = undefined;
+		const en = undefined;
 		const ruJson =
 			langJsonModules[`/src/content/${collection}/${slug}/ru.json`];
 		const enJson =
@@ -175,38 +148,30 @@ export function getCollection<C extends CollectionName>(
 			IndexContent: mod.Content,
 			ru,
 			en,
-			hasRu: Boolean(ru || ruJson || hasInlineRu),
-			hasEn: Boolean(en || enJson || hasInlineEn),
+			hasRu: Boolean(ruJson || hasInlineRu),
+			hasEn: Boolean(enJson || hasInlineEn),
 			displayTitleRu:
 				metaWithLang.titleRu ??
-				ru?.title ??
 				ruJson?.title ??
 				metaWithLang.title ??
-				en?.title ??
 				enJson?.title ??
 				fallbackTitle,
 			displayTitleEn:
 				metaWithLang.titleEn ??
-				en?.title ??
 				enJson?.title ??
 				metaWithLang.title ??
-				ru?.title ??
 				ruJson?.title ??
 				fallbackTitle,
 			displaySummaryRu:
 				metaWithLang.summaryRu ??
-				ru?.summary ??
 				ruJson?.summary ??
 				metaWithLang.summaryEn ??
-				en?.summary ??
 				enJson?.summary ??
 				"",
 			displaySummaryEn:
 				metaWithLang.summaryEn ??
-				en?.summary ??
 				enJson?.summary ??
 				metaWithLang.summaryRu ??
-				ru?.summary ??
 				ruJson?.summary ??
 				"",
 			fileSizes: getFileSizes(collection, slug),

@@ -18,20 +18,6 @@ const { collection, slug, data, ru, en, hasRu, hasEn, IndexContent, fileSizes } 
 const isSpoiler = Boolean(data.spoiler);
 
 const ctaTemplate = collection === 'changelog' ? 'bug' : 'tech';
-
-const pagination: Record<
-  string,
-  { prev?: { href: string; labelRu: string; labelEn: string }; next?: { href: string; labelRu: string; labelEn: string } }
-> = {
-  versions: {
-    prev: { href: '/', labelRu: 'Информация', labelEn: 'Information' },
-    next: { href: '/maps/ram/1kb-gulg/', labelRu: '1 КБ | От Gulg', labelEn: '1 KB | By Gulg' },
-  },
-  ram: {
-    prev: { href: '/maps/ram/1kb-gulg/', labelRu: '1 КБ | От Gulg', labelEn: '1 KB | By Gulg' },
-  },
-};
-const nav = pagination[slug] ?? {};
 ---
 
 <BaseLayout
@@ -40,8 +26,6 @@ const nav = pagination[slug] ?? {};
   description={isSpoiler ? ui.common.spoilerHiddenSummary.en : (entry.displaySummaryEn || entry.displaySummaryRu)}
   image={!isSpoiler && data.preview ? assetUrl(collection, slug, data.preview) : undefined}
   activeNav={collection}
-  prev={nav.prev}
-  next={nav.next}
 >
   <article class="retype-markdown" data-spoiler={isSpoiler ? 'true' : undefined}>
     <h1>

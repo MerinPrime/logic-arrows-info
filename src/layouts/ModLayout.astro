@@ -51,16 +51,18 @@ if (data.repo) {
     icon: 'repo',
   });
 }
-if (guideRu && guideEn && guideRu === guideEn) {
+if (guideRu && guideEn && guideRu !== guideEn) {
   actionButtons.push({
     url: guideRu,
+    urlRu: guideRu,
+    urlEn: guideEn,
     labelRu: ui.common.installGuide.ru,
     labelEn: ui.common.installGuide.en,
     icon: 'guide',
   });
-} else if (guideRu) {
+} else if (guideRu || guideEn) {
   actionButtons.push({
-    url: guideRu,
+    url: guideRu ?? guideEn!,
     labelRu: ui.common.installGuide.ru,
     labelEn: ui.common.installGuide.en,
     icon: 'guide',
@@ -158,6 +160,12 @@ if (guideRu && guideEn && guideRu === guideEn) {
 
     <ActionButtons buttons={actionButtons} />
 
+    {ru && <div data-i18n="ru"><ru.Content /></div>}
+    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
+    {en && <div data-i18n="en"><en.Content /></div>}
+    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
+    <div class="empty:hidden"><IndexContent components={{ Ru, En }} /></div>
+
     {data.images && data.images.length > 0 && (
       <div class="my-6 grid gap-4 sm:grid-cols-2">
         {data.images.map((img) => (
@@ -167,12 +175,6 @@ if (guideRu && guideEn && guideRu === guideEn) {
         ))}
       </div>
     )}
-
-    {ru && <div data-i18n="ru"><ru.Content /></div>}
-    {!ru && en && <div data-i18n="ru"><en.Content /></div>}
-    {en && <div data-i18n="en"><en.Content /></div>}
-    {!en && ru && <div data-i18n="en"><ru.Content /></div>}
-    <div class="empty:hidden"><IndexContent components={{ Ru, En }} /></div>
 
     <CtaBanner template="mod" />
   </article>

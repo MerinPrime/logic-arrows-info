@@ -116,6 +116,30 @@ function rehypePrefixBase() {
   return (tree) => walk(tree);
 }
 
+/**
+ * Rehype plugin that opens external http(s) links in a new tab safely.
+ */
+function rehypeExternalLinks() {
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (
+      node.type === 'element' &&
+      node.tagName === 'a' &&
+      node.properties &&
+      typeof node.properties.href === 'string' &&
+      /^https?:\/\//i.test(node.properties.href)
+    ) {
+      node.properties.target = '_blank';
+      node.properties.rel = 'noopener noreferrer';
+    }
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) walk(child);
+    }
+  };
+
+  return (tree) => walk(tree);
+}
+
 export default defineConfig({
   site: siteUrl,
   base: repoBase,
@@ -126,7 +150,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    rehypePlugins: [rehypePrefixBase],
+    rehypePlugins: [rehypePrefixBase, rehypeExternalLinks],
     shikiConfig: {
       theme: 'github-dark',
     },

@@ -18,17 +18,18 @@ interface Props {
 const { entry } = Astro.props;
 const { data, slug, ru, en, hasRu, hasEn, IndexContent, fileSizes } = entry;
 const authorList = normalizeAuthors(data.author);
+const authorLabel = authorList.length > 1 ? ui.common.authors : ui.common.author;
 
-const prevNextMap: Record<
-  string,
-  { prev?: { href: string; labelRu: string; labelEn: string }; next?: { href: string; labelRu: string; labelEn: string } }
-> = {
-  'ram/1kb-gulg': {
-    prev: { href: '/changelog/versions/', labelRu: 'Обновления', labelEn: 'Updates' },
-    next: { href: '/tech/trigger-cell/', labelRu: 'Постоянная ячейка', labelEn: 'Trigger Cell' },
-  },
-};
-const nav = prevNextMap[slug] ?? {};
+const customSpecs = (data.specs ?? []).filter((row) => {
+  const enLower = row.labelEn.trim().toLowerCase();
+  const ruLower = row.labelRu.trim().toLowerCase();
+  return (
+    enLower !== 'author' &&
+    ruLower !== 'автор' &&
+    enLower !== 'game version' &&
+    ruLower !== 'версия игры'
+  );
+});
 ---
 
 <BaseLayout
@@ -37,8 +38,6 @@ const nav = prevNextMap[slug] ?? {};
   description={entry.displaySummaryEn || entry.displaySummaryRu}
   image={data.preview ? assetUrl('maps', slug, data.preview) : undefined}
   activeNav="maps"
-  prev={nav.prev}
-  next={nav.next}
 >
   <article class="retype-markdown">
     <h1>
@@ -48,7 +47,6 @@ const nav = prevNextMap[slug] ?? {};
 
     <TranslationNotice hasRu={hasRu} hasEn={hasEn} />
 
-    {((data.specs && data.specs.length > 0) || data.tags.length > 0) && (
       <table class="table-fixed">
         <thead>
           <tr>
@@ -63,32 +61,43 @@ const nav = prevNextMap[slug] ?? {};
           </tr>
         </thead>
         <tbody>
-          {data.specs?.map((row) => {
-            const isAuthorRow = row.labelEn.trim().toLowerCase() === 'author' || row.labelRu.trim().toLowerCase() === 'автор';
-            return (
-              <tr>
-                <td>
-                  <span data-i18n="ru">{row.labelRu}</span>
-                  <span data-i18n="en">{row.labelEn}</span>
-                </td>
-                <td>
-                  {isAuthorRow && authorList.length > 0 ? (
-                    authorList.map((name, i) => (
-                      <>
-                        {i > 0 && ', '}
-                        <a href={withBase(`/authors/${authorSlug(name)}/`)}>{name}</a>
-                      </>
-                    ))
-                  ) : (
-                    <>
-                      <span data-i18n="ru">{row.valueRu}</span>
-                      <span data-i18n="en">{row.valueEn}</span>
-                    </>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
+          {authorList.length > 0 && (
+            <tr>
+              <td>
+                <span data-i18n="ru">{authorLabel.ru}</span>
+                <span data-i18n="en">{authorLabel.en}</span>
+              </td>
+              <td>
+                {authorList.map((name, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={withBase(`/authors/${authorSlug(name)}/`)}>{name}</a>
+                  </>
+                ))}
+              </td>
+            </tr>
+          )}
+          {customSpecs.map((row) => (
+            <tr>
+              <td>
+                <span data-i18n="ru">{row.labelRu}</span>
+                <span data-i18n="en">{row.labelEn}</span>
+              </td>
+              <td>
+                <span data-i18n="ru">{row.valueRu}</span>
+                <span data-i18n="en">{row.valueEn}</span>
+              </td>
+            </tr>
+          ))}
+          {data.gameVersion && (
+            <tr>
+              <td>
+                <span data-i18n="ru">{ui.common.gameVersion.ru}</span>
+                <span data-i18n="en">{ui.common.gameVersion.en}</span>
+              </td>
+              <td><span class="font-mono">{data.gameVersion}</span></td>
+            </tr>
+          )}
           {data.tags.length > 0 && (
             <tr>
               <td>
@@ -112,10 +121,9 @@ const nav = prevNextMap[slug] ?? {};
           )}
         </tbody>
       </table>
-    )}
 
     {data.links && data.links.length > 0 && (
-      <ActionButtons buttons={data.links.map((l) => ({ url: l.url, label: l.label }))} />
+      <ActionButtons buttons={data.links.map((l) => ({ url: l.url, labelRu: l.label.ru, labelEn: l.label.en }))} />
     )}
 
     <BlueprintList

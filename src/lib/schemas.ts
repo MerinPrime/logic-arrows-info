@@ -33,12 +33,14 @@ export const mapSchema = z.object({
 	links: z
 		.array(
 			z.object({
-				label: z.string().min(1),
+				label: z.object({
+					ru: z.string().min(1),
+					en: z.string().min(1),
+				}),
 				url: z.string().min(1),
 			}),
 		)
 		.optional(),
-	relatedTech: z.array(z.string().min(1)).optional(),
 	specs: z
 		.array(
 			z.object({
@@ -80,7 +82,6 @@ export const modSchema = z.object({
 	gameVersions: z
 		.union([z.string().min(1), z.array(z.string().min(1))])
 		.optional(),
-	category: z.string().min(1).optional(),
 	status: z.enum(["active", "broken", "archived"]),
 	tags: z.array(z.string().min(1)).default([]),
 	images: z.array(z.string().min(1)).optional(),
@@ -129,7 +130,6 @@ export const articleSchema = z.object({
 	tags: z.array(z.string().min(1)).default([]),
 	preview: z.string().optional(),
 	spoiler: z.boolean().optional(),
-	relatedMaps: z.array(z.string().min(1)).optional(),
 	blueprints: z.array(blueprintSchema).optional(),
 });
 

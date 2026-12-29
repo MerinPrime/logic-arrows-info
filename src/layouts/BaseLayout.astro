@@ -5,12 +5,6 @@ import { withBase } from '../lib/urls';
 import { GAME_URL, REPO_URL, issueUrl } from '../lib/config';
 import { getCollection } from '../lib/content';
 
-interface NavLink {
-  href: string;
-  labelRu: string;
-  labelEn: string;
-}
-
 interface Props {
   title?: string;
   titleRu?: string;
@@ -18,8 +12,6 @@ interface Props {
   description?: string;
   image?: string;
   activeNav?: 'home' | 'maps' | 'mods' | 'projects' | 'tech' | 'changelog';
-  prev?: NavLink;
-  next?: NavLink;
 }
 
 const {
@@ -29,8 +21,6 @@ const {
   description = 'Logic Arrows Info — maps, blueprints, mods, tech guides, and game updates.',
   image,
   activeNav,
-  prev,
-  next,
 } = Astro.props;
 
 const canonicalUrl = Astro.site
@@ -1276,6 +1266,83 @@ const projectCategoryGroups = groupEntriesByCategory(
       menuBtn?.addEventListener('click', () => setOpen(true));
       closeBtn?.addEventListener('click', () => setOpen(false));
       backdrop?.addEventListener('click', () => setOpen(false));
+
+      // Lightbox for article images (skips spoiler overlays)
+      const initLightbox = () => {
+        const links = Array.from(
+          document.querySelectorAll<HTMLAnchorElement>('article a'),
+        ).filter((a) => {
+          const img = a.querySelector('img');
+          if (!img || a.closest('.la-spoiler') || img.closest('.la-spoiler')) return false;
+          return /\.(png|jpe?g|webp|gif|svg)(\?|#|$)/i.test(a.getAttribute('href') ?? '');
+        });
+        if (links.length === 0) return;
+
+        const overlay = document.createElement('div');
+        overlay.id = 'la-lightbox';
+        overlay.className = 'fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-xs';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.innerHTML = `
+          <button type="button" data-lb-close aria-label="Close" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl font-semibold text-white hover:bg-white/20">&times;</button>
+          <button type="button" data-lb-prev aria-label="Previous" class="absolute left-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-2xl font-semibold text-white hover:bg-white/20">&#8249;</button>
+          <img data-lb-img alt="" class="max-h-[90vh] max-w-[92vw] rounded-lg object-contain shadow-2xl" />
+          <button type="button" data-lb-next aria-label="Next" class="absolute right-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-2xl font-semibold text-white hover:bg-white/20">&#8250;</button>
+        `;
+        document.body.appendChild(overlay);
+
+        const lbImg = overlay.querySelector<HTMLImageElement>('[data-lb-img]')!;
+        const lbClose = overlay.querySelector<HTMLButtonElement>('[data-lb-close]')!;
+        const lbPrev = overlay.querySelector<HTMLButtonElement>('[data-lb-prev]')!;
+        const lbNext = overlay.querySelector<HTMLButtonElement>('[data-lb-next]')!;
+
+        const showNav = links.length > 1;
+        lbPrev.classList.toggle('hidden', !showNav);
+        lbNext.classList.toggle('hidden', !showNav);
+
+        let index = 0;
+        const render = () => {
+          const link = links[index];
+          const img = link.querySelector('img');
+          lbImg.src = link.href;
+          lbImg.alt = img?.alt ?? '';
+        };
+        const openAt = (i: number) => {
+          index = (i + links.length) % links.length;
+          render();
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+        };
+        const close = () => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          document.body.style.overflow = '';
+          lbImg.src = '';
+        };
+
+        links.forEach((link, i) => {
+          link.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            openAt(i);
+          });
+        });
+
+        lbClose.addEventListener('click', close);
+        lbPrev.addEventListener('click', () => openAt(index - 1));
+        lbNext.addEventListener('click', () => openAt(index + 1));
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) close();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (overlay.classList.contains('hidden')) return;
+          if (e.key === 'Escape') close();
+          if (showNav && e.key === 'ArrowLeft') openAt(index - 1);
+          if (showNav && e.key === 'ArrowRight') openAt(index + 1);
+        });
+      };
+      initLightbox();
     </script>
   </body>
 </html>

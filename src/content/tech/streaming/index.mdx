@@ -1,17 +1,13 @@
 ---
 title: Stream Processing
+titleRu: Потоковая обработка
+titleEn: Stream Processing
 date: '2026-12-27'
 category: other
 tags:
   - evolution
-  - logic
-titleRu: Потоковая обработка
-summaryRu: >-
-  Обработка данных бит за битом на одной компактной схеме вместо статичных
-  разрядных блоков и временных Т-триггеров.
-summaryEn: >-
-  Processing data bit by bit on a single compact circuit instead of wide static
-  blocks and temporary T-triggers.
+summaryRu: Обработка данных бит за битом на одной компактной схеме вместо статичных разрядных блоков и временных Т-триггеров.
+summaryEn: Processing data bit by bit on a single compact circuit instead of wide static blocks and temporary T-triggers.
 ---
 <Ru>
 
@@ -25,9 +21,9 @@ summaryEn: >-
 
 В **потоковом сумматоре** используется один сумматор, через который биты обоих чисел проходят по очереди (начиная с младшего):
 
-- обрабатывает **любое количество данных** одной и той же схемой;
-- не требует хранения промежуточных битов во временных Т-триггерах;
-- **зачастую работает быстрее** статичного подхода.
+- **Масштабируемость** — обрабатывает любое количество данных одной и той же схемой.
+- **Экономия памяти** — не требует хранения промежуточных битов во временных Т-триггерах.
+- **Скорость** — зачастую работает быстрее статичного подхода.
 
 </Ru>
 
@@ -43,8 +39,8 @@ In a classic (static) design, adding two N-bit numbers requires N separate adder
 
 A **streaming adder** uses a single adder that receives the bits of both numbers one after another (starting from the least significant bit):
 
-- handles **any amount of data** with the exact same circuit;
-- does not require temporary T-triggers to hold intermediate bits;
-- is **often faster** in practice than the static approach.
+- **Scalability** — handles any amount of data with the exact same circuit.
+- **Lower memory usage** — does not require temporary T-triggers to hold intermediate bits.
+- **Speed** — is often faster in practice than the static approach.
 
 </En>

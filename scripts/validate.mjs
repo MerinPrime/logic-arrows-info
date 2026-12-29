@@ -35,7 +35,17 @@ const schemas = {
     preview: z.string().optional(),
     images: z.array(z.string().min(1)).optional(),
     blueprints: z.array(blueprintSchema).default([]),
-    relatedTech: z.array(z.string().min(1)).optional(),
+    links: z
+      .array(
+        z.object({
+          label: z.object({
+            ru: z.string().min(1),
+            en: z.string().min(1),
+          }),
+          url: z.string().min(1),
+        }),
+      )
+      .optional(),
     specs: z
       .array(
         z.object({
@@ -74,7 +84,6 @@ const schemas = {
       ])
       .optional(),
     gameVersions: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
-    category: z.string().min(1).optional(),
     status: z.enum(['active', 'broken', 'archived']),
     tags: z.array(z.string().min(1)).default([]),
     images: z.array(z.string().min(1)).optional(),
@@ -121,7 +130,6 @@ const schemas = {
     tags: z.array(z.string().min(1)).default([]),
     preview: z.string().optional(),
     spoiler: z.boolean().optional(),
-    relatedMaps: z.array(z.string().min(1)).optional(),
     blueprints: z.array(blueprintSchema).optional(),
   }),
   changelog: z.object({
@@ -136,7 +144,6 @@ const schemas = {
     category: z.string().optional(),
     tags: z.array(z.string().min(1)).default([]),
     preview: z.string().optional(),
-    relatedMaps: z.array(z.string().min(1)).optional(),
     blueprints: z.array(blueprintSchema).optional(),
   }),
 };
@@ -185,13 +192,6 @@ const CATEGORY_LABELS = {
     game: 'Game',
     other: 'Other',
   },
-  mods: {
-    optimization: 'Optimization',
-    qol: 'QoL',
-    ui: 'UI',
-    visual: 'Visual',
-    other: 'Other',
-  },
 };
 
 function inferCategoryFromSlug(collection, slug) {
@@ -226,7 +226,6 @@ function collectEntryDirs(dir, relPrefix = '', col = '') {
 }
 
 const pendingLinkChecks = [];
-const pendingRelationChecks = [];
 
 for (const col of COLLECTIONS) {
   const colDir = path.join(CONTENT_ROOT, col);
@@ -339,32 +338,6 @@ for (const col of COLLECTIONS) {
       if (!hasRu || !hasEn) {
         warnings.push(`${relLabel}: missing ${hasRu ? 'en' : 'ru'} translation`);
       }
-    }
-
-    // Queue relation checks
-    if (parsedMeta.relatedTech) {
-      pendingRelationChecks.push({
-        relLabel,
-        targetCol: 'tech',
-        slugs: parsedMeta.relatedTech,
-      });
-    }
-    if (parsedMeta.relatedMaps) {
-      pendingRelationChecks.push({
-        relLabel,
-        targetCol: 'maps',
-        slugs: parsedMeta.relatedMaps,
-      });
-    }
-  }
-}
-
-// Verify related slugs
-for (const rel of pendingRelationChecks) {
-  const targetSet = seenSlugsByCol.get(rel.targetCol) ?? new Set();
-  for (const targetSlug of rel.slugs) {
-    if (!targetSet.has(targetSlug.toLowerCase())) {
-      addError(`${rel.relLabel}: related ${rel.targetCol} slug "${targetSlug}" not found`);
     }
   }
 }
